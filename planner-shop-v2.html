@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ПланСистема — Таблицы Google Sheets</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;600;700&family=Onest:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0B0C10;
+  --bg2:#13141A;
+  --bg3:#1C1E27;
+  --border:#FFFFFF0F;
+  --border2:#FFFFFF18;
+  --accent:#7C6FFF;
+  --accent2:#A594FF;
+  --green:#3ED598;
+  --orange:#FF8C42;
+  --red:#FF5757;
+  --text:#F0F0FF;
+  --muted:#8B8CA0;
+  --muted2:#5A5B6E;
+  --card:#16172090;
+  --white:#FFFFFF;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Onest',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;line-height:1.6}
+
+/* NOISE overlay */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events:none;opacity:0.4
+}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1rem 5%;
+  background:rgba(11,12,16,0.8);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+.nav-logo{
+  font-family:'Unbounded',sans-serif;
+  font-size:1.1rem;font-weight:600;letter-spacing:-0.02em;
+  background:linear-gradient(135deg,#A594FF,#7C6FFF,#3ED598);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  text-decoration:none;
+}
+.nav-links{display:flex;gap:2rem}
+.nav-links a{
+  font-size:0.82rem;color:var(--muted);text-decoration:none;
+  transition:color 0.2s;font-weight:400;
+}
+.nav-links a:hover{color:var(--text)}
+.nav-cta{
+  background:linear-gradient(135deg,#7C6FFF,#A594FF);
+  color:white;padding:0.55rem 1.4rem;border-radius:2rem;
+  font-size:0.82rem;font-weight:600;text-decoration:none;
+  transition:opacity 0.2s;white-space:nowrap;
+}
+.nav-cta:hover{opacity:0.85}
+
+/* HERO */
+.hero{
+  min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:7rem 5% 4rem;
+  position:relative;overflow:hidden;
+  text-align:center;
+}
+.hero-glow{
+  position:absolute;width:700px;height:700px;border-radius:50%;
+  background:radial-gradient(circle,rgba(124,111,255,0.12) 0%,transparent 70%);
+  top:50%;left:50%;transform:translate(-50%,-60%);pointer-events:none;
+}
+.hero-glow2{
+  position:absolute;width:400px;height:400px;border-radius:50%;
+  background:radial-gradient(circle,rgba(62,213,152,0.08) 0%,transparent 70%);
+  bottom:0;right:10%;pointer-events:none;
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:0.5rem;
+  background:rgba(124,111,255,0.1);border:1px solid rgba(124,111,255,0.25);
+  color:var(--accent2);padding:0.4rem 1rem;border-radius:2rem;
+  font-size:0.78rem;font-weight:500;margin-bottom:1.8rem;
+  animation:fadeUp 0.6s ease;
+}
+.badge-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+.hero h1{
+  font-family:'Unbounded',sans-serif;
+  font-size:clamp(2.2rem,5vw,4rem);font-weight:700;
+  line-height:1.1;letter-spacing:-0.03em;
+  margin-bottom:1.4rem;
+  animation:fadeUp 0.7s 0.1s ease both;
+}
+.hero h1 .grad{
+  background:linear-gradient(135deg,#A594FF 0%,#7C6FFF 40%,#3ED598 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.hero-sub{
+  font-size:1.05rem;color:var(--muted);max-width:580px;margin:0 auto 2.5rem;
+  line-height:1.75;animation:fadeUp 0.7s 0.2s ease both;
+}
+.hero-actions{
+  display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;
+  animation:fadeUp 0.7s 0.3s ease both;margin-bottom:1rem;
+}
+.btn-primary{
+  background:linear-gradient(135deg,#7C6FFF,#A594FF);
+  color:white;padding:0.9rem 2.2rem;border-radius:2rem;
+  font-size:0.95rem;font-weight:600;text-decoration:none;
+  border:none;cursor:pointer;transition:all 0.25s;
+  box-shadow:0 8px 32px rgba(124,111,255,0.3);display:inline-block;
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(124,111,255,0.45)}
+.btn-ghost{
+  background:transparent;color:var(--text);
+  padding:0.9rem 2.2rem;border-radius:2rem;
+  font-size:0.95rem;font-weight:500;text-decoration:none;
+  border:1px solid var(--border2);cursor:pointer;
+  transition:all 0.25s;display:inline-block;
+}
+.btn-ghost:hover{background:var(--bg3);border-color:var(--muted2)}
+.hero-split{
+  font-size:0.75rem;color:var(--muted2);
+  animation:fadeUp 0.7s 0.35s ease both;margin-bottom:3rem;
+}
+.hero-split span{color:var(--accent2)}
+
+.hero-stats{
+  display:flex;gap:3rem;justify-content:center;flex-wrap:wrap;
+  padding:2rem 3rem;
+  background:var(--bg2);border:1px solid var(--border);border-radius:1.5rem;
+  animation:fadeUp 0.7s 0.4s ease both;
+  backdrop-filter:blur(20px);
+}
+.stat-item{text-align:center}
+.stat-n{
+  font-family:'Unbounded',sans-serif;font-size:1.6rem;font-weight:700;
+  background:linear-gradient(135deg,#A594FF,#3ED598);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.stat-l{font-size:0.72rem;color:var(--muted);margin-top:0.2rem;text-transform:uppercase;letter-spacing:0.06em}
+
+/* PROBLEM */
+.section{padding:6rem 5%;max-width:1200px;margin:0 auto}
+.section-full{padding:6rem 5%;background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.tag{
+  display:inline-flex;align-items:center;gap:0.5rem;
+  background:rgba(124,111,255,0.08);border:1px solid rgba(124,111,255,0.2);
+  color:var(--accent2);padding:0.35rem 0.9rem;border-radius:2rem;
+  font-size:0.72rem;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;
+  margin-bottom:1.2rem;
+}
+h2{
+  font-family:'Unbounded',sans-serif;
+  font-size:clamp(1.6rem,3vw,2.6rem);font-weight:700;
+  line-height:1.2;letter-spacing:-0.02em;margin-bottom:1rem;
+}
+h2 .grad{
+  background:linear-gradient(135deg,#A594FF,#7C6FFF);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.sub{font-size:0.95rem;color:var(--muted);line-height:1.75;max-width:500px}
+
+.problem-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:center;
+}
+.problem-list{display:flex;flex-direction:column;gap:0.8rem;margin-top:1.5rem}
+.problem-item{
+  display:flex;align-items:flex-start;gap:0.8rem;
+  padding:1rem 1.2rem;
+  background:rgba(255,87,87,0.05);
+  border:1px solid rgba(255,87,87,0.12);border-radius:0.8rem;
+}
+.problem-item .icon{font-size:1.1rem;flex-shrink:0;margin-top:2px}
+.problem-item p{font-size:0.88rem;color:var(--muted);line-height:1.6}
+
+/* MOCKUP PREVIEW */
+.mockup-container{
+  background:var(--bg2);border:1px solid var(--border);border-radius:1.5rem;
+  padding:0.8rem;overflow:hidden;
+  box-shadow:0 40px 100px rgba(0,0,0,0.5),0 0 0 1px rgba(255,255,255,0.05);
+}
+.mock-topbar{
+  display:flex;align-items:center;gap:0.5rem;padding:0.5rem 0.8rem;
+  border-bottom:1px solid var(--border);margin-bottom:0.5rem;
+}
+.mock-dot{width:10px;height:10px;border-radius:50%}
+.mock-title{font-size:0.72rem;color:var(--muted);margin-left:0.5rem}
+.sheet-grid{
+  display:grid;font-size:0.62rem;
+  border:1px solid rgba(255,255,255,0.06);border-radius:0.5rem;overflow:hidden;
+}
+.sheet-header-row{
+  display:grid;
+  background:rgba(124,111,255,0.08);
+}
+.sheet-row{display:grid}
+.sh{
+  padding:5px 8px;border-right:1px solid rgba(255,255,255,0.04);
+  border-bottom:1px solid rgba(255,255,255,0.04);
+  color:var(--muted2);font-weight:600;text-align:center;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.sc{
+  padding:5px 8px;border-right:1px solid rgba(255,255,255,0.04);
+  border-bottom:1px solid rgba(255,255,255,0.04);
+  color:var(--muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.sc.done{color:var(--green);opacity:0.8}
+.sc.hi{background:rgba(124,111,255,0.08);color:var(--accent2)}
+.sc.green{background:rgba(62,213,152,0.08);color:var(--green)}
+.sc.orange{background:rgba(255,140,66,0.08);color:var(--orange)}
+.sc.red{background:rgba(255,87,87,0.08);color:var(--red)}
+.bar-cell{padding:5px 8px;border-right:1px solid rgba(255,255,255,0.04);border-bottom:1px solid rgba(255,255,255,0.04)}
+.bar-track{height:6px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px}
+.chart-mini{
+  padding:0.6rem;
+  display:flex;align-items:flex-end;gap:4px;height:60px;
+}
+.chart-bar{border-radius:3px 3px 0 0;flex:1;min-width:8px}
+
+/* PRODUCTS */
+.products-section{padding:6rem 5%}
+.products-header{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem;margin-bottom:3rem}
+.products-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+
+.product-card{
+  background:var(--bg2);border:1px solid var(--border);border-radius:1.2rem;
+  overflow:hidden;cursor:pointer;
+  transition:all 0.3s;position:relative;
+}
+.product-card:hover{border-color:rgba(124,111,255,0.3);transform:translateY(-4px);box-shadow:0 20px 60px rgba(0,0,0,0.4)}
+.product-card.featured{border-color:rgba(124,111,255,0.3);background:linear-gradient(160deg,rgba(124,111,255,0.06),var(--bg2))}
+
+.card-hit{
+  position:absolute;top:1rem;left:1rem;z-index:2;
+  background:linear-gradient(135deg,#7C6FFF,#A594FF);
+  color:white;font-size:0.65rem;font-weight:700;
+  padding:0.25rem 0.7rem;border-radius:2rem;letter-spacing:0.06em;text-transform:uppercase;
+}
+.card-new{
+  position:absolute;top:1rem;left:1rem;z-index:2;
+  background:linear-gradient(135deg,#3ED598,#2ab87e);
+  color:white;font-size:0.65rem;font-weight:700;
+  padding:0.25rem 0.7rem;border-radius:2rem;letter-spacing:0.06em;text-transform:uppercase;
+}
+
+.card-preview-area{
+  height:180px;background:var(--bg3);
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;position:relative;
+  border-bottom:1px solid var(--border);
+}
+
+/* SHEET MOCKUPS IN CARDS */
+.mini-sheet{
+  width:90%;font-size:0.5rem;
+  background:var(--bg2);border-radius:0.5rem;overflow:hidden;
+  border:1px solid var(--border);
+}
+.ms-head{
+  background:rgba(124,111,255,0.12);display:flex;
+  border-bottom:1px solid var(--border);
+}
+.ms-head span,.ms-row span{
+  flex:1;padding:4px 6px;border-right:1px solid var(--border);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  color:var(--muted2);
+}
+.ms-head span{font-weight:700;font-size:0.48rem;text-transform:uppercase}
+.ms-row{display:flex;border-bottom:1px solid rgba(255,255,255,0.03)}
+.ms-row span{color:var(--muted);font-size:0.5rem}
+.ms-row span.g{color:var(--green)}
+.ms-row span.v{color:var(--accent2)}
+.ms-row span.o{color:var(--orange)}
+.ms-row span.r{color:var(--red)}
+.ms-chart{display:flex;align-items:flex-end;gap:2px;padding:4px 6px;height:30px}
+.ms-b{border-radius:1px 1px 0 0;min-width:4px;opacity:0.8}
+
+.card-body{padding:1.2rem 1.4rem 1.6rem}
+.card-label{font-size:0.7rem;color:var(--muted2);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.4rem}
+.card-name{font-family:'Unbounded',sans-serif;font-size:1.05rem;font-weight:700;color:var(--text);margin-bottom:0.4rem;line-height:1.3}
+.card-desc{font-size:0.8rem;color:var(--muted);line-height:1.65;margin-bottom:1rem}
+.card-includes{margin-bottom:1rem}
+.ci{display:flex;align-items:flex-start;gap:0.5rem;font-size:0.75rem;color:var(--muted);margin-bottom:0.3rem}
+.ci::before{content:'✓';color:var(--green);font-weight:700;flex-shrink:0;margin-top:1px}
+.card-footer2{display:flex;align-items:center;justify-content:space-between}
+.price-row{display:flex;align-items:baseline;gap:0.5rem}
+.price-main{font-family:'Unbounded',sans-serif;font-size:1.3rem;font-weight:700;color:var(--text)}
+.price-old{font-size:0.8rem;color:var(--muted2);text-decoration:line-through}
+.btn-buy{
+  background:rgba(124,111,255,0.12);border:1px solid rgba(124,111,255,0.25);
+  color:var(--accent2);padding:0.55rem 1.2rem;border-radius:2rem;
+  font-size:0.8rem;font-weight:600;cursor:pointer;
+  transition:all 0.2s;border-style:solid;
+}
+.btn-buy:hover{background:rgba(124,111,255,0.25);border-color:rgba(124,111,255,0.5)}
+
+/* BUNDLE */
+.bundle-card{
+  grid-column:1/-1;
+  background:linear-gradient(135deg,rgba(124,111,255,0.08),rgba(62,213,152,0.05));
+  border:1px solid rgba(124,111,255,0.2);border-radius:1.2rem;
+  padding:2rem 2.5rem;
+  display:flex;align-items:center;justify-content:space-between;gap:2rem;flex-wrap:wrap;
+}
+.bundle-left .card-name{font-size:1.3rem}
+.bundle-tags{display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.8rem}
+.btag{
+  background:rgba(255,255,255,0.05);border:1px solid var(--border2);
+  color:var(--muted);padding:0.25rem 0.7rem;border-radius:2rem;font-size:0.72rem;
+}
+.bundle-right{display:flex;align-items:center;gap:1.5rem;flex-shrink:0}
+.bundle-price-old{font-size:0.85rem;color:var(--muted2);text-decoration:line-through}
+.bundle-price{font-family:'Unbounded',sans-serif;font-size:1.8rem;font-weight:700;
+  background:linear-gradient(135deg,#A594FF,#3ED598);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+
+/* RESULTS */
+.results-section{padding:6rem 5%;background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.results-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;margin-top:3rem}
+.result-card{
+  background:var(--bg3);border:1px solid var(--border);border-radius:1rem;
+  padding:1.5rem;text-align:center;
+}
+.result-icon{font-size:2rem;margin-bottom:0.8rem}
+.result-title{font-family:'Unbounded',sans-serif;font-size:0.85rem;font-weight:600;color:var(--text);margin-bottom:0.4rem}
+.result-desc{font-size:0.78rem;color:var(--muted);line-height:1.6}
+
+/* REVIEWS */
+.reviews-section{padding:6rem 5%}
+.reviews-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:3rem}
+.rating-row{display:flex;align-items:center;gap:1.5rem;margin-top:1.5rem;flex-wrap:wrap}
+.big-rating{font-family:'Unbounded',sans-serif;font-size:3.5rem;font-weight:700;color:var(--text)}
+.rating-detail small{display:block;font-size:0.72rem;color:var(--muted);margin-top:0.2rem}
+.stars-text{color:#FFB800;font-size:1rem}
+
+.review-card{
+  background:var(--bg2);border:1px solid var(--border);border-radius:1.2rem;
+  padding:1.5rem;
+}
+.r-stars{color:#FFB800;font-size:0.85rem;margin-bottom:0.8rem}
+.r-text{font-size:0.85rem;color:var(--muted);line-height:1.75;margin-bottom:1.2rem}
+.r-author{display:flex;align-items:center;gap:0.8rem}
+.r-av{
+  width:36px;height:36px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.72rem;font-weight:700;color:white;flex-shrink:0;
+}
+.r-name{font-size:0.85rem;font-weight:600;color:var(--text)}
+.r-sub{font-size:0.7rem;color:var(--muted2)}
+
+/* FAQ */
+.faq-section{padding:6rem 5%;background:var(--bg2);border-top:1px solid var(--border)}
+.faq-list{margin-top:3rem;max-width:760px;margin-left:auto;margin-right:auto}
+.faq-item{border-bottom:1px solid var(--border)}
+.faq-q{
+  width:100%;background:none;border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  padding:1.3rem 0;text-align:left;color:var(--text);font-size:0.95rem;font-weight:500;
+  font-family:'Onest',sans-serif;
+}
+.faq-arrow{
+  width:28px;height:28px;border-radius:50%;border:1px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--muted);font-size:0.75rem;flex-shrink:0;
+  transition:all 0.3s;
+}
+.faq-item.open .faq-arrow{transform:rotate(45deg);background:rgba(124,111,255,0.12);border-color:rgba(124,111,255,0.3);color:var(--accent2)}
+.faq-a{
+  max-height:0;overflow:hidden;transition:max-height 0.35s ease;
+}
+.faq-a-inner{padding:0 0 1.3rem;font-size:0.87rem;color:var(--muted);line-height:1.75}
+.faq-a-inner strong{color:var(--text)}
+.faq-item.open .faq-a{max-height:300px}
+
+/* ORDER */
+.order-section{
+  padding:6rem 5%;
+  background:linear-gradient(160deg,rgba(124,111,255,0.06) 0%,var(--bg) 60%);
+  border-top:1px solid var(--border);
+  text-align:center;
+}
+.order-box{
+  max-width:520px;margin:3rem auto 0;
+  background:var(--bg2);border:1px solid var(--border);border-radius:1.5rem;
+  padding:2.5rem;
+}
+.order-box select,.order-box input{
+  width:100%;background:var(--bg3);border:1px solid var(--border2);
+  color:var(--text);padding:0.85rem 1rem;border-radius:0.8rem;
+  font-size:0.9rem;font-family:'Onest',sans-serif;margin-bottom:0.8rem;
+  outline:none;transition:border-color 0.2s;appearance:none;
+}
+.order-box select:focus,.order-box input:focus{border-color:rgba(124,111,255,0.4)}
+.promo-row{display:flex;gap:0.6rem;margin-bottom:0.8rem}
+.promo-row input{margin-bottom:0}
+.btn-promo{
+  background:rgba(124,111,255,0.1);border:1px solid rgba(124,111,255,0.25);
+  color:var(--accent2);padding:0.85rem 1.2rem;border-radius:0.8rem;
+  font-size:0.82rem;font-weight:600;cursor:pointer;white-space:nowrap;
+  transition:all 0.2s;
+}
+.btn-promo:hover{background:rgba(124,111,255,0.2)}
+.order-total{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:1rem 0;border-top:1px solid var(--border);margin-bottom:1.2rem;
+}
+.order-total .lbl{font-size:0.85rem;color:var(--muted)}
+.order-total .val{font-family:'Unbounded',sans-serif;font-size:1.3rem;font-weight:700;
+  background:linear-gradient(135deg,#A594FF,#3ED598);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.order-box .btn-primary{width:100%;font-size:1rem;padding:1rem;border-radius:0.8rem;margin-bottom:0.6rem}
+.order-note{font-size:0.72rem;color:var(--muted2);line-height:1.6}
+.order-note a{color:var(--muted);text-decoration:underline}
+
+/* MODAL */
+.overlay{
+  display:none;position:fixed;inset:0;z-index:200;
+  background:rgba(0,0,0,0.75);backdrop-filter:blur(8px);
+  align-items:center;justify-content:center;padding:2rem;
+}
+.overlay.open{display:flex}
+.modal{
+  background:var(--bg2);border:1px solid var(--border2);border-radius:1.5rem;
+  max-width:480px;width:100%;max-height:90vh;overflow-y:auto;
+  position:relative;animation:slideUp 0.3s ease;
+}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.modal-head{
+  padding:2rem 2rem 1.5rem;
+  border-bottom:1px solid var(--border);
+  position:relative;
+}
+.modal-close{
+  position:absolute;top:1.5rem;right:1.5rem;
+  width:32px;height:32px;border-radius:50%;
+  background:var(--bg3);border:1px solid var(--border);
+  cursor:pointer;color:var(--muted);font-size:1rem;
+  display:flex;align-items:center;justify-content:center;
+}
+.modal-body{padding:1.5rem 2rem 2rem}
+.modal-name{font-family:'Unbounded',sans-serif;font-size:1.2rem;font-weight:700;color:var(--text);margin-bottom:0.5rem}
+.modal-desc{font-size:0.85rem;color:var(--muted);line-height:1.7;margin-bottom:1.2rem}
+.modal-price-row{display:flex;align-items:baseline;gap:0.6rem;margin-bottom:1.5rem}
+.modal-price{font-family:'Unbounded',sans-serif;font-size:2rem;font-weight:700;
+  background:linear-gradient(135deg,#A594FF,#3ED598);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.modal-old{font-size:1rem;color:var(--muted2);text-decoration:line-through}
+.modal-section-title{font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted2);margin-bottom:0.7rem;font-weight:600}
+.modal-includes{margin-bottom:1.5rem}
+.mi{display:flex;align-items:flex-start;gap:0.6rem;font-size:0.83rem;color:var(--muted);margin-bottom:0.4rem;line-height:1.5}
+.mi::before{content:'✓';color:var(--green);font-weight:700;flex-shrink:0}
+.modal .btn-primary{width:100%;text-align:center;font-size:0.95rem;padding:1rem;border-radius:0.8rem}
+.modal-note{font-size:0.72rem;color:var(--muted2);text-align:center;margin-top:0.8rem;line-height:1.5}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(100px);
+  z-index:300;opacity:0;transition:all 0.4s cubic-bezier(0.16,1,0.3,1);
+  background:linear-gradient(135deg,#7C6FFF,#A594FF);
+  color:white;padding:1rem 2rem;border-radius:2rem;
+  font-size:0.88rem;font-weight:600;
+  box-shadow:0 16px 40px rgba(124,111,255,0.4);
+  white-space:nowrap;
+}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+/* FOOTER */
+footer{
+  background:var(--bg);border-top:1px solid var(--border);
+  padding:3rem 5% 2rem;
+}
+.footer-inner{
+  display:flex;justify-content:space-between;align-items:center;
+  flex-wrap:wrap;gap:1.5rem;margin-bottom:2rem;
+  padding-bottom:2rem;border-bottom:1px solid var(--border);
+}
+.footer-links{display:flex;gap:2rem;flex-wrap:wrap}
+.footer-links a{font-size:0.8rem;color:var(--muted2);text-decoration:none;transition:color 0.2s}
+.footer-links a:hover{color:var(--text)}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;font-size:0.75rem;color:var(--muted2)}
+
+/* ANIMATE */
+.fade-in{opacity:0;transform:translateY(20px);transition:opacity 0.6s ease,transform 0.6s ease}
+.fade-in.visible{opacity:1;transform:translateY(0)}
+.delay1{transition-delay:0.1s}
+.delay2{transition-delay:0.2s}
+.delay3{transition-delay:0.3s}
+
+/* RESPONSIVE */
+@media(max-width:1024px){.products-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:768px){
+  .nav-links{display:none}
+  .problem-grid{grid-template-columns:1fr}
+  .products-grid{grid-template-columns:1fr}
+  .results-grid{grid-template-columns:repeat(2,1fr)}
+  .reviews-grid{grid-template-columns:1fr}
+  .hero-stats{gap:1.5rem;padding:1.5rem}
+  .bundle-card{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">ПЛАН•GO</a>
+  <div class="nav-links">
+    <a href="#products">Таблицы</a>
+    <a href="#reviews">Отзывы</a>
+    <a href="#faq">FAQ</a>
+  </div>
+  <a class="nav-cta" href="#order">Купить сейчас →</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div class="hero-badge">
+    <span class="badge-dot"></span>
+    Уже используют более 1 000 человек
+  </div>
+  <h1>Контроль жизни в<br><span class="grad">Google Таблицах</span></h1>
+  <p class="hero-sub">Готовые таблицы с автоматической аналитикой. Привычки, задачи и финансы — в одной системе. Запуск за 5 минут, без настройки.</p>
+  <div class="hero-actions">
+    <a class="btn-primary" href="#products">Смотреть таблицы</a>
+    <a class="btn-ghost" href="#how">Как это работает</a>
+  </div>
+  <p class="hero-split">от <span>490 ₽</span> или 4 платежа от <span>138 ₽</span> через Яндекс Сплит</p>
+  <div class="hero-stats">
+    <div class="stat-item"><div class="stat-n">1 000+</div><div class="stat-l">пользователей</div></div>
+    <div class="stat-item"><div class="stat-n">4.9★</div><div class="stat-l">578 оценок</div></div>
+    <div class="stat-item"><div class="stat-n">6</div><div class="stat-l">таблиц</div></div>
+    <div class="stat-item"><div class="stat-n">5 мин</div><div class="stat-l">до запуска</div></div>
+  </div>
+</section>
+
+<!-- PROBLEM + PREVIEW -->
+<div style="padding:6rem 5%;max-width:1200px;margin:0 auto">
+  <div class="problem-grid" id="how">
+    <div>
+      <div class="tag">Проблема</div>
+      <h2>Дисциплина не работает<br>без <span class="grad">системы</span></h2>
+      <div class="problem-list">
+        <div class="problem-item"><span class="icon">😫</span><p>Список задач растёт быстрее, чем вы их выполняете</p></div>
+        <div class="problem-item"><span class="icon">📉</span><p>Привычки держатся 2–3 недели и срываются</p></div>
+        <div class="problem-item"><span class="icon">💸</span><p>Деньги "куда-то уходят", но непонятно куда</p></div>
+        <div class="problem-item"><span class="icon">🌀</span><p>В голове постоянное ощущение хаоса</p></div>
+      </div>
+    </div>
+    <div class="mockup-container fade-in">
+      <div class="mock-topbar">
+        <div class="mock-dot" style="background:#FF5757"></div>
+        <div class="mock-dot" style="background:#FFB800"></div>
+        <div class="mock-dot" style="background:#3ED598"></div>
+        <span class="mock-title">📊 Финансовый трекер — апрель 2026</span>
+      </div>
+      <!-- Финансовая таблица -->
+      <div class="sheet-grid" style="grid-template-columns:2fr 1fr 1fr 1fr 1.5fr">
+        <div class="sheet-header-row" style="grid-template-columns:2fr 1fr 1fr 1fr 1.5fr;display:contents">
+          <div class="sh">Категория</div><div class="sh">Бюджет</div><div class="sh">Факт</div><div class="sh">Остаток</div><div class="sh">Прогресс</div>
+        </div>
+        <div class="sheet-row" style="display:contents">
+          <div class="sc">🛒 Продукты</div><div class="sc hi">25 000</div><div class="sc">18 450</div><div class="sc green">6 550</div>
+          <div class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:74%;background:linear-gradient(90deg,#7C6FFF,#A594FF)"></div></div></div>
+        </div>
+        <div class="sheet-row" style="display:contents">
+          <div class="sc">🏠 Аренда</div><div class="sc hi">35 000</div><div class="sc">35 000</div><div class="sc red">0</div>
+          <div class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:100%;background:#FF5757"></div></div></div>
+        </div>
+        <div class="sheet-row" style="display:contents">
+          <div class="sc">☕ Кафе / Рестораны</div><div class="sc hi">8 000</div><div class="sc">6 200</div><div class="sc green">1 800</div>
+          <div class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:78%;background:#3ED598"></div></div></div>
+        </div>
+        <div class="sheet-row" style="display:contents">
+          <div class="sc">🚗 Транспорт</div><div class="sc hi">5 000</div><div class="sc orange">5 900</div><div class="sc red">-900</div>
+          <div class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:100%;background:#FF8C42"></div></div></div>
+        </div>
+        <div class="sheet-row" style="display:contents">
+          <div class="sc">💰 Накопления</div><div class="sc hi">15 000</div><div class="sc">12 000</div><div class="sc green">3 000</div>
+          <div class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:80%;background:linear-gradient(90deg,#3ED598,#7C6FFF)"></div></div></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:0.5rem;margin-top:0.5rem;align-items:flex-end">
+        <div class="chart-mini" style="flex:1;background:rgba(255,255,255,0.02);border-radius:0.4rem">
+          <div class="chart-bar" style="height:30%;background:#7C6FFF60"></div>
+          <div class="chart-bar" style="height:55%;background:#7C6FFF80"></div>
+          <div class="chart-bar" style="height:45%;background:#7C6FFFAA"></div>
+          <div class="chart-bar" style="height:70%;background:#A594FF"></div>
+          <div class="chart-bar" style="height:60%;background:#A594FFCC"></div>
+          <div class="chart-bar" style="height:80%;background:#3ED598"></div>
+        </div>
+        <div style="font-size:0.55rem;color:var(--muted2);text-align:right;padding:4px">
+          <div style="color:var(--green);font-weight:700">Доход: 85 000 ₽</div>
+          <div>Расход: 67 550 ₽</div>
+          <div style="color:var(--accent2)">Свободно: 17 450 ₽</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PRODUCTS -->
+<section class="products-section" id="products">
+  <div style="max-width:1200px;margin:0 auto">
+    <div class="products-header">
+      <div>
+        <div class="tag">Таблицы</div>
+        <h2>Выбери <span class="grad">свою систему</span></h2>
+      </div>
+    </div>
+    <div class="products-grid">
+
+      <!-- 1. Трекер привычек -->
+      <div class="product-card fade-in" data-type="habit" onclick="openModal('Трекер привычек','Двухлетняя система формирования привычек с автоматическими диаграммами прогресса. Отслеживай до 20 привычек одновременно.','490','990',['Дашборд — статистика за год','Трекер 20 привычек (2 года)','Пуль дня: сон, энергия, настроение','Диаграммы и аналитика','Цели с чек-боксами','Дневник заметок','Инструкция + пример'],'490')">
+        <div class="card-preview-area">
+          <div class="mini-sheet">
+            <div class="ms-head">
+              <span>Привычка</span><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>%</span>
+            </div>
+            <div class="ms-row"><span>🏃 Зарядка</span><span class="g">✓</span><span class="g">✓</span><span class="g">✓</span><span></span><span class="g">✓</span><span class="g">80%</span></div>
+            <div class="ms-row"><span>💧 Вода</span><span class="g">✓</span><span class="g">✓</span><span></span><span class="g">✓</span><span class="g">✓</span><span class="v">75%</span></div>
+            <div class="ms-row"><span>📚 Чтение</span><span class="g">✓</span><span></span><span class="g">✓</span><span class="g">✓</span><span></span><span class="o">60%</span></div>
+            <div class="ms-row"><span>🧘 Медитация</span><span></span><span class="g">✓</span><span class="g">✓</span><span></span><span class="g">✓</span><span class="v">60%</span></div>
+            <div class="ms-chart">
+              <div class="ms-b" style="height:40%;background:#7C6FFF;flex:1"></div>
+              <div class="ms-b" style="height:70%;background:#A594FF;flex:1"></div>
+              <div class="ms-b" style="height:55%;background:#3ED598;flex:1"></div>
+              <div class="ms-b" style="height:80%;background:#7C6FFF;flex:1"></div>
+              <div class="ms-b" style="height:65%;background:#A594FF;flex:1"></div>
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-label">Трекер</div>
+          <div class="card-name">Трекер привычек</div>
+          <div class="card-desc">Система формирования привычек на 2 года с автоматической аналитикой и диаграммами.</div>
+          <div class="card-includes">
+            <div class="ci">Дашборд с аналитикой за год</div>
+            <div class="ci">Пуль дня: сон, энергия, настроение</div>
+            <div class="ci">До 20 привычек одновременно</div>
+          </div>
+          <div class="card-footer2">
+            <div class="price-row"><span class="price-old">990 ₽</span><span class="price-main">490 ₽</span></div>
+            <button class="btn-buy">Подробнее →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Недельный планер -->
+      <div class="product-card featured fade-in delay1" onclick="openModal('Недельный планер','Центр управления твоей неделей. Задачи по дням, прогресс-бары, привычки и рефлексия — всё в одном месте.','590','890',['Цели недели с чек-боксами','Задачи по каждому дню','Прогресс дня и недели (диаграммы)','Трекер привычек','Аналитика: выполнено/невыполнено','Дневник: сон, энергия, благодарность','Автоматический расчёт процентов'],'590')">
+        <div class="card-hit">Хит</div>
+        <div class="card-preview-area">
+          <div class="mini-sheet">
+            <div class="ms-head">
+              <span>Задача</span><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>%</span>
+            </div>
+            <div class="ms-row"><span>🎯 Цель 1</span><span class="g">✓</span><span class="g">✓</span><span class="g">✓</span><span class="g">✓</span><span class="g">100%</span></div>
+            <div class="ms-row"><span>📋 Задача</span><span class="g">✓</span><span class="g">✓</span><span></span><span class="g">✓</span><span class="v">75%</span></div>
+            <div class="ms-row"><span>⚡ Спорт</span><span class="g">✓</span><span></span><span class="g">✓</span><span></span><span class="o">50%</span></div>
+            <div style="display:flex;gap:4px;padding:4px 6px;align-items:center">
+              <div style="flex:1;background:rgba(255,255,255,0.04);border-radius:2px;height:8px;overflow:hidden">
+                <div style="height:100%;width:75%;background:linear-gradient(90deg,#7C6FFF,#3ED598)"></div>
+              </div>
+              <span style="font-size:0.5rem;color:var(--accent2);font-weight:700">75%</span>
+            </div>
+            <div class="ms-chart">
+              <div class="ms-b" style="height:60%;background:#7C6FFF;flex:1"></div>
+              <div class="ms-b" style="height:80%;background:#A594FF;flex:1"></div>
+              <div class="ms-b" style="height:50%;background:#3ED598;flex:1"></div>
+              <div class="ms-b" style="height:90%;background:#7C6FFF;flex:1"></div>
+              <div class="ms-b" style="height:70%;background:#A594FF;flex:1"></div>
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-label">Планер</div>
+          <div class="card-name">Недельный планер</div>
+          <div class="card-desc">Фокус на неделе. Задачи по дням, аналитика продуктивности и дневник в одной таблице.</div>
+          <div class="card-includes">
+            <div class="ci">Прогресс-бары и автоподсчёты</div>
+            <div class="ci">Аналитика продуктивности</div>
+            <div class="ci">Дневник + рефлексия дня</div>
+          </div>
+          <div class="card-footer2">
+            <div class="price-row"><span class="price-old">890 ₽</span><span class="price-main">590 ₽</span></div>
+            <button class="btn-buy">Подробнее →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Финансы -->
+      <div class="product-card fade-in delay2" onclick="openModal('Финансовый трекер','Таблица превращает финансы из хаоса в понятную систему. Вносишь операции — всё остальное считается само.','1 490','1 990',['Дашборд — статистика за год','Учёт доходов, расходов и накоплений','Расходы по категориям','Аналитика: план vs факт','Диаграммы за месяц и год','Долги и накопления','Автоматические графики'],'1490')">
+        <div class="card-preview-area">
+          <div class="mini-sheet">
+            <div class="ms-head">
+              <span>Категория</span><span>Бюджет</span><span>Факт</span><span>%</span>
+            </div>
+            <div class="ms-row"><span>🏠 Аренда</span><span class="v">35 000</span><span>35 000</span><span class="r">100%</span></div>
+            <div class="ms-row"><span>🛒 Продукты</span><span class="v">25 000</span><span>18 200</span><span class="g">73%</span></div>
+            <div class="ms-row"><span>☕ Кафе</span><span class="v">8 000</span><span>9 100</span><span class="r">114%</span></div>
+            <div class="ms-row"><span>💰 Накопления</span><span class="v">15 000</span><span class="g">15 000</span><span class="g">100%</span></div>
+            <div class="ms-chart">
+              <div class="ms-b" style="height:90%;background:#FF5757;flex:1"></div>
+              <div class="ms-b" style="height:60%;background:#3ED598;flex:1"></div>
+              <div class="ms-b" style="height:75%;background:#FF8C42;flex:1"></div>
+              <div class="ms-b" style="height:45%;background:#7C6FFF;flex:1"></div>
+              <div class="ms-b" style="height:80%;background:#A594FF;flex:1"></div>
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-label">Финансы</div>
+          <div class="card-name">Финансовый трекер</div>
+          <div class="card-desc">Учёт доходов и расходов, план/факт, аналитика по категориям — всё автоматически.</div>
+          <div class="card-includes">
+            <div class="ci">Годовой дашборд</div>
+            <div class="ci">Аналитика по категориям</div>
+            <div class="ci">Долги и накопления</div>
+          </div>
+          <div class="card-footer2">
+            <div class="price-row"><span class="price-old">1 990 ₽</span><span class="price-main">1 490 ₽</span></div>
+            <button class="btn-buy">Подробнее →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMBO 1 -->
+      <div class="product-card fade-in" onclick="openModal('Комбо «Старт»','Набор для тех, кто хочет навести порядок в голове и действиях. Привычки + планирование.','990','1 280',['Трекер привычек (2 года)','Недельный планер','Аналитика прогресса и загрузки','Пуль дня: сон, энергия, настроение','Цели с чек-боксами','Дневник рефлексии','Инструкции и примеры'],'990')">
+        <div class="card-new">Комбо</div>
+        <div class="card-preview-area" style="background:linear-gradient(135deg,rgba(62,213,152,0.05),rgba(124,111,255,0.05))">
+          <div style="text-align:center;padding:1rem">
+            <div style="font-size:2.5rem;margin-bottom:0.5rem">🎯 + 📅</div>
+            <div style="font-size:0.7rem;color:var(--accent2);font-weight:600">Трекер привычек</div>
+            <div style="font-size:0.65rem;color:var(--muted2)">+</div>
+            <div style="font-size:0.7rem;color:var(--green);font-weight:600">Недельный планер</div>
+            <div style="margin-top:0.5rem;font-size:0.6rem;color:var(--muted2)">Сохраняете: 290 ₽</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-label">Комбо набор</div>
+          <div class="card-name">Комбо «Старт»</div>
+          <div class="card-desc">Привычки + неделя без хаоса. Два инструмента по цене полутора.</div>
+          <div class="card-includes">
+            <div class="ci">Трекер привычек + Недельный планер</div>
+            <div class="ci">Аналитика прогресса и загрузки</div>
+            <div class="ci">Дисциплина + фокус + ритм жизни</div>
+          </div>
+          <div class="card-footer2">
+            <div class="price-row"><span class="price-old">1 280 ₽</span><span class="price-main">990 ₽</span></div>
+            <button class="btn-buy">Подробнее →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMBO 2 -->
+      <div class="product-card fade-in delay1" onclick="openModal('Комбо «Финансовый контроль»','Деньги + планирование. Осознанные финансы и чёткий ритм задач — в двух таблицах.','1 490','2 080',['Финансовый трекер (год)','Недельный планер','Учёт доходов и расходов','Аналитика план/факт','Задачи по дням недели','Диаграммы и графики','Инструкции'],'1490')">
+        <div class="card-preview-area" style="background:linear-gradient(135deg,rgba(255,140,66,0.05),rgba(124,111,255,0.05))">
+          <div style="text-align:center;padding:1rem">
+            <div style="font-size:2.5rem;margin-bottom:0.5rem">💰 + 📅</div>
+            <div style="font-size:0.7rem;color:var(--orange);font-weight:600">Финансовый трекер</div>
+            <div style="font-size:0.65rem;color:var(--muted2)">+</div>
+            <div style="font-size:0.7rem;color:var(--green);font-weight:600">Недельный планер</div>
+            <div style="margin-top:0.5rem;font-size:0.6rem;color:var(--muted2)">Сохраняете: 590 ₽</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-label">Комбо набор</div>
+          <div class="card-name">Комбо «Финансовый контроль»</div>
+          <div class="card-desc">Деньги под управлением + задачи в порядке. Осознанность в финансах и планировании.</div>
+          <div class="card-includes">
+            <div class="ci">Финансы + Недельный планер</div>
+            <div class="ci">Автоматическая финансовая аналитика</div>
+            <div class="ci">Ясность в деньгах каждый день</div>
+          </div>
+          <div class="card-footer2">
+            <div class="price-row"><span class="price-old">2 080 ₽</span><span class="price-main">1 490 ₽</span></div>
+            <button class="btn-buy">Подробнее →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BUNDLE ALL -->
+      <div class="bundle-card fade-in delay2">
+        <div class="bundle-left">
+          <div class="tag" style="background:rgba(62,213,152,0.08);border-color:rgba(62,213,152,0.2);color:var(--green)">Лучшее предложение</div>
+          <div class="card-name" style="font-family:'Unbounded',sans-serif;font-size:1.2rem;font-weight:700">Полная система управления собой</div>
+          <p style="font-size:0.85rem;color:var(--muted);margin-top:0.5rem;max-width:450px;line-height:1.65">Привычки + задачи + финансы в единой логике. Это не набор таблиц — это центр управления вашей жизнью.</p>
+          <div class="bundle-tags">
+            <span class="btag">🎯 Трекер привычек</span>
+            <span class="btag">📅 Недельный планер</span>
+            <span class="btag">💰 Финансы</span>
+          </div>
+        </div>
+        <div class="bundle-right">
+          <div>
+            <div class="bundle-price-old">2 770 ₽</div>
+            <div class="bundle-price">1 990 ₽</div>
+          </div>
+          <button class="btn-primary" style="white-space:nowrap" onclick="openModal('Полная система управления собой','Привычки + задачи + финансы в единой логике. Это не набор таблиц — это центр управления вашей жизнью.','1 990','2 770',['Трекер привычек (2 года)','Недельный планер','Финансовый трекер','Дашборды с аналитикой по всем таблицам','Автоматические диаграммы и графики','Пуль дня + дневник рефлексии','Инструкции + примеры заполнения'],'1990')">Купить набор →</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- RESULTS IN 30 DAYS -->
+<section class="results-section">
+  <div style="max-width:1200px;margin:0 auto;text-align:center">
+    <div class="tag" style="display:inline-flex">30 дней</div>
+    <h2>Что произойдёт через <span class="grad">30 дней</span></h2>
+    <div class="results-grid">
+      <div class="result-card fade-in">
+        <div class="result-icon">🔥</div>
+        <div class="result-title">Дисциплина без настроения</div>
+        <div class="result-desc">Дисциплина перестанет зависеть от мотивации — система работает сама</div>
+      </div>
+      <div class="result-card fade-in delay1">
+        <div class="result-icon">💰</div>
+        <div class="result-title">Деньги под контролем</div>
+        <div class="result-desc">Вы будете чётко знать, куда уходят деньги и сколько можете откладывать</div>
+      </div>
+      <div class="result-card fade-in delay2">
+        <div class="result-icon">✅</div>
+        <div class="result-title">Задачи выполняются</div>
+        <div class="result-desc">Вы перестанете забывать важное и начнёте закрывать по 80%+ задач в неделю</div>
+      </div>
+      <div class="result-card fade-in delay3">
+        <div class="result-icon">📈</div>
+        <div class="result-title">Прогресс в цифрах</div>
+        <div class="result-desc">Вы увидите реальную динамику — не ощущения, а конкретные числа и графики</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section class="reviews-section" id="reviews">
+  <div style="max-width:1200px;margin:0 auto">
+    <div class="tag">Отзывы</div>
+    <h2>Говорят <span class="grad">пользователи</span></h2>
+    <div class="rating-row">
+      <div class="big-rating">4.9</div>
+      <div class="rating-detail">
+        <div class="stars-text">★★★★★</div>
+        <small>578 оценок</small>
+      </div>
+    </div>
+    <div class="reviews-grid" style="margin-top:2rem">
+      <div class="review-card fade-in">
+        <div class="r-stars">★★★★★</div>
+        <div class="r-text">Пользуюсь финансовым трекером уже 4 месяца. Наконец поняла, куда уходит столько денег — оказывается, кафе ело 15% бюджета. Теперь экономлю 8 000 ₽ в месяц просто потому что вижу цифры.</div>
+        <div class="r-author">
+          <div class="r-av" style="background:linear-gradient(135deg,#7C6FFF,#A594FF)">АС</div>
+          <div><div class="r-name">Алина С.</div><div class="r-sub">Москва · Финансовый трекер</div></div>
+        </div>
+      </div>
+      <div class="review-card fade-in delay1">
+        <div class="r-stars">★★★★★</div>
+        <div class="r-text">Трекер привычек изменил подход к жизни. Раньше думала "я безвольная", а теперь вижу — просто не было системы. За 2 месяца закрепила 6 привычек. Вижу прогресс в цифрах, это мотивирует.</div>
+        <div class="r-author">
+          <div class="r-av" style="background:linear-gradient(135deg,#3ED598,#7C6FFF)">МК</div>
+          <div><div class="r-name">Маша К.</div><div class="r-sub">Питер · Трекер привычек</div></div>
+        </div>
+      </div>
+      <div class="review-card fade-in delay2">
+        <div class="r-stars">★★★★★</div>
+        <div class="r-text">Взял полный набор — лучшая инвестиция за год. Недельный планер особенно крутой: вижу загрузку, не беру лишнего, успеваю всё. За месяц продуктивность выросла раза в два точно.</div>
+        <div class="r-author">
+          <div class="r-av" style="background:linear-gradient(135deg,#FF8C42,#FF5757)">ДМ</div>
+          <div><div class="r-name">Дима М.</div><div class="r-sub">Казань · Полная система</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq-section" id="faq">
+  <div style="max-width:1200px;margin:0 auto;text-align:center">
+    <div class="tag" style="display:inline-flex">FAQ</div>
+    <h2>Частые <span class="grad">вопросы</span></h2>
+  </div>
+  <div class="faq-list">
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">
+        Как я получу таблицу после оплаты?
+        <div class="faq-arrow">+</div>
+      </button>
+      <div class="faq-a"><div class="faq-a-inner">Сразу после оплаты на вашу почту придёт письмо со ссылкой на Google-таблицу. Откройте её, нажмите <strong>«Создать копию»</strong> — и можете приступать. Занимает 5–10 минут.</div></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">
+        Нужно ли что-то устанавливать?
+        <div class="faq-arrow">+</div>
+      </button>
+      <div class="faq-a"><div class="faq-a-inner">Нет. Таблицы работают прямо в браузере. Нужен только <strong>Google-аккаунт</strong> — он есть у каждого, кто пользуется Gmail или YouTube.</div></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">
+        Работает ли на телефоне?
+        <div class="faq-arrow">+</div>
+      </button>
+      <div class="faq-a"><div class="faq-a-inner">Да, все таблицы полностью совместимы с мобильным приложением <strong>Google Таблиц</strong>. Вносите данные и следите за прогрессом где угодно. Для первого запуска удобнее ноутбук.</div></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">
+        Можно ли оплатить частями?
+        <div class="faq-arrow">+</div>
+      </button>
+      <div class="faq-a"><div class="faq-a-inner">Да. Через <strong>Яндекс Сплит</strong> можно оплатить в 4, 6 или 8 платежей. Доступ к таблицам вы получаете сразу после первого платежа. Например, система за 1 990 ₽ — всего <strong>от 138 ₽ за платёж</strong>.</div></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">
+        Что делать, если письмо не пришло?
+        <div class="faq-arrow">+</div>
+      </button>
+      <div class="faq-a"><div class="faq-a-inner">Проверьте папки <strong>«Спам»</strong> и <strong>«Рассылки»</strong>. Если письма нет — напишите нам на почту, указав e-mail при оплате. Отвечаем оперативно.</div></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">
+        Нет доступа к редактированию?
+        <div class="faq-arrow">+</div>
+      </button>
+      <div class="faq-a"><div class="faq-a-inner">На компьютере: <strong>Файл → Создать копию</strong>. На телефоне: три точки → <strong>Доступ и экспорт → Создать копию</strong>. Эта копия и будет вашей личной рабочей таблицей.</div></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">
+        Смогу ли я разобраться без опыта с таблицами?
+        <div class="faq-arrow">+</div>
+      </button>
+      <div class="faq-a"><div class="faq-a-inner">Да. Таблицы сделаны максимально просто — вы только <strong>вносите данные</strong>, всё остальное считается автоматически. Вы получите пошаговую инструкцию и пример заполнения. Первый запуск — 5–10 минут.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ORDER -->
+<section class="order-section" id="order">
+  <div class="tag" style="display:inline-flex">Оформить заказ</div>
+  <h2>Готовы <span class="grad">начать?</span></h2>
+  <p style="color:var(--muted);font-size:0.95rem;margin-top:0.5rem">Выберите таблицу и укажите email — ссылка придёт мгновенно</p>
+  <div class="order-box">
+    <select id="order-product" onchange="updatePrice()">
+      <option value="490">🎯 Трекер привычек — 490 ₽</option>
+      <option value="590">📅 Недельный планер — 590 ₽</option>
+      <option value="1490">💰 Финансовый трекер — 1 490 ₽</option>
+      <option value="990">🚀 Комбо «Старт» — 990 ₽</option>
+      <option value="1490b">💼 Комбо «Финансовый контроль» — 1 490 ₽</option>
+      <option value="1990">⭐ Полная система — 1 990 ₽</option>
+    </select>
+    <input type="text" id="order-name" placeholder="Ваше имя">
+    <input type="email" id="order-email" placeholder="Ваш Email">
+    <div class="promo-row">
+      <input type="text" id="promo" placeholder="Промокод (если есть)">
+      <button class="btn-promo" onclick="applyPromo()">Применить</button>
+    </div>
+    <div class="order-total">
+      <span class="lbl">Итого к оплате:</span>
+      <span class="val" id="order-total">490 ₽</span>
+    </div>
+    <button class="btn-primary" onclick="submitOrder()">Оформить заказ</button>
+    <p class="order-note" style="margin-top:0.8rem">Нажимая «Оформить заказ», вы соглашаетесь с <a href="#">политикой конфиденциальности</a>. Данные используются только для доставки заказа.</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <a class="nav-logo" href="#">ПЛАН•GO</a>
+    <div class="footer-links">
+      <a href="#products">Таблицы</a>
+      <a href="#reviews">Отзывы</a>
+      <a href="#faq">FAQ</a>
+      <a href="#">Политика конфиденциальности</a>
+      <a href="#">Публичная оферта</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 ПЛАН•GO. Все права защищены.</span>
+    <span>Обмен и возврат цифрового товара не производится согласно п. 14 Постановления Правительства РФ №55</span>
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div class="overlay" id="modal" onclick="closeModalOverlay(event)">
+  <div class="modal">
+    <div class="modal-head">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div class="modal-name" id="m-name"></div>
+      <div class="modal-desc" id="m-desc"></div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-price-row">
+        <span class="modal-price" id="m-price"></span>
+        <span class="modal-old" id="m-old"></span>
+      </div>
+      <div class="modal-includes">
+        <div class="modal-section-title">Что входит</div>
+        <div id="m-includes"></div>
+      </div>
+      <button class="btn-primary" onclick="buyNow()">Купить сейчас →</button>
+      <p class="modal-note">Ссылка на таблицу придёт мгновенно на ваш email после оплаты</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────
+let currentProductValue = '490';
+let basePrice = 490;
+let discount = 0;
+
+// ─── MODAL ───────────────────────────────────────────────
+function openModal(name, desc, price, old, includes, productValue) {
+  currentProductValue = productValue || price.replace(/\s/g,'');
+  document.getElementById('m-name').textContent = name;
+  document.getElementById('m-desc').textContent = desc;
+  document.getElementById('m-price').textContent = price + ' ₽';
+  document.getElementById('m-old').textContent = old + ' ₽';
+  const inc = document.getElementById('m-includes');
+  inc.innerHTML = includes.map(i => `<div class="mi">${i}</div>`).join('');
+  document.getElementById('modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModalOverlay(e) {
+  if (e.target === document.getElementById('modal')) closeModal();
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+});
+
+// Купить из модала → выбрать нужный продукт и скролл к форме
+function buyNow() {
+  closeModal();
+  // Выбрать нужный продукт в дропдауне
+  const sel = document.getElementById('order-product');
+  let matched = false;
+  for (let opt of sel.options) {
+    if (opt.value === currentProductValue) {
+      opt.selected = true;
+      matched = true;
+      break;
+    }
+  }
+  if (!matched) sel.selectedIndex = 0;
+  updatePrice();
+  setTimeout(() => {
+    document.getElementById('order').scrollIntoView({ behavior: 'smooth' });
+    document.getElementById('order-name').focus();
+  }, 100);
+}
+
+// ─── ORDER FORM ──────────────────────────────────────────
+function updatePrice() {
+  const sel = document.getElementById('order-product');
+  basePrice = parseInt(sel.value); // parseInt ignores the 'b'
+  discount = 0;
+  document.getElementById('promo').value = '';
+  renderTotal();
+}
+
+function renderTotal() {
+  const final = Math.round(basePrice * (1 - discount));
+  document.getElementById('order-total').textContent = final.toLocaleString('ru') + ' ₽';
+}
+
+function applyPromo() {
+  const code = document.getElementById('promo').value.trim().toUpperCase();
+  if (code === 'PLAN10') { discount = 0.1; showToast('Промокод применён — скидка 10% 🎉'); renderTotal(); }
+  else if (code === 'PLAN20') { discount = 0.2; showToast('Промокод применён — скидка 20% 🎉'); renderTotal(); }
+  else if (code === '') { showToast('Введите промокод ✏️'); }
+  else { showToast('Промокод не найден ❌'); }
+}
+
+function submitOrder() {
+  const name = document.getElementById('order-name').value.trim();
+  const email = document.getElementById('order-email').value.trim();
+  const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!name) { showToast('Введите имя ✏️'); document.getElementById('order-name').focus(); return; }
+  if (!emailRe.test(email)) { showToast('Введите корректный email 📧'); document.getElementById('order-email').focus(); return; }
+  const sel = document.getElementById('order-product');
+  const prodName = sel.options[sel.selectedIndex].text.split('—')[0].trim();
+  const final = Math.round(basePrice * (1 - discount));
+  showToast(`✅ Заказ принят! Письмо придёт на ${email}`);
+  // Сброс формы
+  setTimeout(() => {
+    document.getElementById('order-name').value = '';
+    document.getElementById('order-email').value = '';
+    document.getElementById('promo').value = '';
+    discount = 0;
+    renderTotal();
+  }, 1500);
+}
+
+// ─── TOAST ───────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ─── FAQ ─────────────────────────────────────────────────
+function toggleFaq(btn) {
+  const item = btn.parentElement;
+  const wasOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+  if (!wasOpen) item.classList.add('open');
+}
+
+// ─── SCROLL ANIMATIONS ───────────────────────────────────
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.08 });
+document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+
+// ─── NAV SMOOTH SCROLL ───────────────────────────────────
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth' }); }
+  });
+});
+
+// ─── CARD BUTTONS (stop propagation) ─────────────────────
+document.querySelectorAll('.btn-buy').forEach(btn => {
+  btn.addEventListener('click', e => {
+    e.stopPropagation();
+    btn.closest('.product-card').click();
+  });
+});
+
+// ─── ENTER KEY ON PROMO ──────────────────────────────────
+document.getElementById('promo').addEventListener('keydown', e => {
+  if (e.key === 'Enter') applyPromo();
+});
+</script>
+</body>
+</html>
