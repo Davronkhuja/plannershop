@@ -1,137 +1,174 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ПЛАН•GO — Таблицы Google Sheets</title>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;600;700&family=Onest:wght@300;400;500;600&display=swap" rel="stylesheet">
+<title>PLAN•GO — Google Sheets Trackers</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;600;700;900&family=Onest:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
+
+/* ── THEMES ── */
+[data-theme="dark"]{
   --bg:#0B0C10;--bg2:#13141A;--bg3:#1C1E27;
   --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.1);
-  --accent:#7C6FFF;--accent2:#A594FF;
-  --green:#3ED598;--orange:#FF8C42;--red:#FF5757;--gold:#FFB800;
   --text:#F0F0FF;--muted:#8B8CA0;--muted2:#5A5B6E;
+  --card:#13141A;--input-bg:#1C1E27;
+  --shadow:0 20px 60px rgba(0,0,0,0.4);
 }
+[data-theme="light"]{
+  --bg:#F5F6FA;--bg2:#FFFFFF;--bg3:#EEF0F8;
+  --border:rgba(0,0,0,0.07);--border2:rgba(0,0,0,0.12);
+  --text:#0F1117;--muted:#6B6C7E;--muted2:#9A9BAA;
+  --card:#FFFFFF;--input-bg:#F5F6FA;
+  --shadow:0 20px 60px rgba(0,0,0,0.08);
+}
+:root{
+  --accent:#6B7AFF;--accent2:#8B97FF;
+  --green:#3ED598;--orange:#FF8C42;--red:#FF5757;--gold:#FFB800;
+}
+
 html{scroll-behavior:smooth}
-body{font-family:'Onest',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;line-height:1.6}
+body{font-family:'Onest',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;line-height:1.6;transition:background .3s,color .3s}
 
 /* ── NAV ── */
-nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:1rem 5%;background:rgba(11,12,16,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
-.nav-logo{font-family:'Unbounded',sans-serif;font-size:1.1rem;font-weight:700;background:linear-gradient(135deg,#A594FF,#3ED598);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:.9rem 5%;background:rgba(11,12,16,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);transition:background .3s}
+[data-theme="light"] nav{background:rgba(255,255,255,0.92)}
+.nav-logo{text-decoration:none;display:flex;align-items:center;color:rgba(255,255,255,0.95)}
+[data-theme="light"] .nav-logo{color:#0F1117}
+footer .nav-logo{color:rgba(255,255,255,0.8)}
+[data-theme="light"] footer .nav-logo{color:#0F1117}
 .nav-links{display:flex;gap:2rem}
-.nav-links a{font-size:0.82rem;color:var(--muted);text-decoration:none;transition:color .2s}
+.nav-links a{font-size:.82rem;color:var(--muted);text-decoration:none;transition:color .2s}
 .nav-links a:hover{color:var(--text)}
-.nav-cta{background:linear-gradient(135deg,#7C6FFF,#A594FF);color:#fff;padding:.55rem 1.4rem;border-radius:2rem;font-size:.82rem;font-weight:600;text-decoration:none;transition:opacity .2s}
+.nav-right{display:flex;align-items:center;gap:.8rem}
+.nav-cta{background:linear-gradient(135deg,#6B7AFF,#8B97FF);color:#fff;padding:.55rem 1.4rem;border-radius:2rem;font-size:.82rem;font-weight:600;text-decoration:none;transition:opacity .2s;white-space:nowrap}
 .nav-cta:hover{opacity:.85}
+/* Theme toggle */
+.theme-btn{background:var(--bg3);border:1px solid var(--border2);color:var(--muted);width:38px;height:38px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1rem;transition:all .2s;flex-shrink:0}
+.theme-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ── LOGO SVG ── */
+.logo-svg{display:block}
 
 /* ── HERO ── */
 .hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:7rem 5% 4rem;position:relative;overflow:hidden;text-align:center}
-.glow{position:absolute;border-radius:50%;pointer-events:none}
-.glow1{width:700px;height:700px;background:radial-gradient(circle,rgba(124,111,255,.12) 0%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-60%)}
+.glow{position:absolute;border-radius:50%;pointer-events:none;transition:opacity .3s}
+.glow1{width:700px;height:700px;background:radial-gradient(circle,rgba(107,122,255,.12) 0%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-60%)}
 .glow2{width:400px;height:400px;background:radial-gradient(circle,rgba(62,213,152,.08) 0%,transparent 70%);bottom:0;right:10%}
-.hero-badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(124,111,255,.1);border:1px solid rgba(124,111,255,.25);color:var(--accent2);padding:.4rem 1rem;border-radius:2rem;font-size:.78rem;font-weight:500;margin-bottom:1.8rem;animation:fadeUp .6s ease}
+[data-theme="light"] .glow1{background:radial-gradient(circle,rgba(107,122,255,.08) 0%,transparent 70%)}
+.hero-badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(107,122,255,.1);border:1px solid rgba(107,122,255,.25);color:var(--accent2);padding:.4rem 1rem;border-radius:2rem;font-size:.78rem;font-weight:500;margin-bottom:1.8rem;animation:fadeUp .6s ease}
 .bdot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
 @keyframes slideUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes countUp{from{opacity:0}to{opacity:1}}
 .hero h1{font-family:'Unbounded',sans-serif;font-size:clamp(2.2rem,5vw,4rem);font-weight:700;line-height:1.1;letter-spacing:-.03em;margin-bottom:1.4rem;animation:fadeUp .7s .1s ease both}
-.grad{background:linear-gradient(135deg,#A594FF 0%,#7C6FFF 40%,#3ED598 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.grad{background:linear-gradient(135deg,#8B97FF 0%,#6B7AFF 40%,#3ED598 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .hero-sub{font-size:1.05rem;color:var(--muted);max-width:580px;margin:0 auto 2.5rem;line-height:1.75;animation:fadeUp .7s .2s ease both}
 .hero-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;animation:fadeUp .7s .3s ease both;margin-bottom:.8rem}
-.btn-primary{background:linear-gradient(135deg,#7C6FFF,#A594FF);color:#fff;padding:.9rem 2.2rem;border-radius:2rem;font-size:.95rem;font-weight:600;text-decoration:none;border:none;cursor:pointer;transition:all .25s;box-shadow:0 8px 32px rgba(124,111,255,.3);display:inline-block}
-.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(124,111,255,.45)}
+.btn-primary{background:linear-gradient(135deg,#6B7AFF,#8B97FF);color:#fff;padding:.9rem 2.2rem;border-radius:2rem;font-size:.95rem;font-weight:600;text-decoration:none;border:none;cursor:pointer;transition:all .25s;box-shadow:0 8px 32px rgba(107,122,255,.3);display:inline-block}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(107,122,255,.45)}
 .btn-ghost{background:transparent;color:var(--text);padding:.9rem 2.2rem;border-radius:2rem;font-size:.95rem;font-weight:500;text-decoration:none;border:1px solid var(--border2);cursor:pointer;transition:all .25s;display:inline-block}
 .btn-ghost:hover{background:var(--bg3)}
 .hero-split{font-size:.75rem;color:var(--muted2);animation:fadeUp .7s .35s ease both;margin-bottom:3rem}
 .hero-split span{color:var(--accent2)}
-.hero-stats{display:flex;gap:3rem;justify-content:center;flex-wrap:wrap;padding:2rem 3rem;background:var(--bg2);border:1px solid var(--border);border-radius:1.5rem;animation:fadeUp .7s .4s ease both}
-.stat-n{font-family:'Unbounded',sans-serif;font-size:1.6rem;font-weight:700;background:linear-gradient(135deg,#A594FF,#3ED598);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-stats{display:flex;gap:3rem;justify-content:center;flex-wrap:wrap;padding:2rem 3rem;background:var(--bg2);border:1px solid var(--border);border-radius:1.5rem;animation:fadeUp .7s .4s ease both;transition:background .3s,border-color .3s}
+.stat-n{font-family:'Unbounded',sans-serif;font-size:1.6rem;font-weight:700;background:linear-gradient(135deg,#8B97FF,#3ED598);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .stat-l{font-size:.72rem;color:var(--muted);margin-top:.2rem;text-transform:uppercase;letter-spacing:.06em;text-align:center}
 
-/* ── PROBLEM ── */
-.section{padding:6rem 5%;max-width:1200px;margin:0 auto}
-.tag{display:inline-flex;align-items:center;gap:.5rem;background:rgba(124,111,255,.08);border:1px solid rgba(124,111,255,.2);color:var(--accent2);padding:.35rem .9rem;border-radius:2rem;font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;margin-bottom:1.2rem}
-h2{font-family:'Unbounded',sans-serif;font-size:clamp(1.6rem,3vw,2.6rem);font-weight:700;line-height:1.2;letter-spacing:-.02em;margin-bottom:1rem}
+/* ── SHARED ── */
+.section-wrap{padding:6rem 5%}
+.section-inner{max-width:1200px;margin:0 auto}
+.section-bg{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);transition:background .3s}
+.tag{display:inline-flex;align-items:center;gap:.5rem;background:rgba(107,122,255,.08);border:1px solid rgba(107,122,255,.2);color:var(--accent2);padding:.35rem .9rem;border-radius:2rem;font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;margin-bottom:1.2rem}
+h2{font-family:'Unbounded',sans-serif;font-size:clamp(1.6rem,3vw,2.5rem);font-weight:700;line-height:1.2;letter-spacing:-.02em;margin-bottom:1rem}
 .sub{font-size:.95rem;color:var(--muted);line-height:1.75;max-width:500px}
+
+/* ── PROBLEM ── */
 .prob-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center}
 .prob-list{display:flex;flex-direction:column;gap:.8rem;margin-top:1.5rem}
-.prob-item{display:flex;align-items:flex-start;gap:.8rem;padding:1rem 1.2rem;background:rgba(255,87,87,.05);border:1px solid rgba(255,87,87,.12);border-radius:.8rem}
+.prob-item{display:flex;align-items:flex-start;gap:.8rem;padding:1rem 1.2rem;background:rgba(255,87,87,.05);border:1px solid rgba(255,87,87,.1);border-radius:.8rem}
+[data-theme="light"] .prob-item{background:rgba(255,87,87,.04)}
 .prob-item p{font-size:.88rem;color:var(--muted);line-height:1.6}
-
-/* ── SHEET MOCK (hero area) ── */
-.mock-box{background:var(--bg2);border:1px solid var(--border);border-radius:1.2rem;padding:.7rem;box-shadow:0 40px 100px rgba(0,0,0,.5)}
+.mock-box{background:var(--bg2);border:1px solid var(--border);border-radius:1.2rem;padding:.7rem;box-shadow:var(--shadow);transition:background .3s}
 .mock-bar{display:flex;align-items:center;gap:.4rem;padding:.4rem .6rem;border-bottom:1px solid var(--border);margin-bottom:.4rem}
 .mdb{width:9px;height:9px;border-radius:50%}
-.mock-title-txt{font-size:.65rem;color:var(--muted2);margin-left:.4rem}
+.mock-ttxt{font-size:.65rem;color:var(--muted2);margin-left:.4rem}
 .mini-table{font-size:.6rem;width:100%;border-collapse:collapse}
-.mini-table th{background:rgba(124,111,255,.1);color:var(--muted2);padding:4px 8px;text-align:left;font-weight:700;border:1px solid var(--border)}
-.mini-table td{padding:4px 8px;border:1px solid rgba(255,255,255,.03);color:var(--muted)}
-.mini-table td.g{color:var(--green)}
-.mini-table td.r{color:var(--red)}
-.mini-table td.o{color:var(--orange)}
-.mini-table td.p{color:var(--accent2)}
-.mini-bar-wrap{display:flex;align-items:center;gap:4px}
+.mini-table th{background:rgba(107,122,255,.1);color:var(--muted2);padding:4px 8px;text-align:left;font-weight:700;border:1px solid var(--border)}
+.mini-table td{padding:4px 8px;border:1px solid var(--border);color:var(--muted)}
+.mini-table td.g{color:var(--green)}.mini-table td.r{color:var(--red)}.mini-table td.o{color:var(--orange)}.mini-table td.p{color:var(--accent2)}
+.mini-bar-w{display:flex;align-items:center;gap:4px}
 .mini-bar{height:4px;border-radius:2px;flex:1}
-.mini-bar-txt{font-size:.55rem;color:var(--muted2);min-width:24px}
+.mini-bar-t{font-size:.55rem;color:var(--muted2);min-width:24px}.mini-bar-t.g{color:var(--green)}.mini-bar-t.r{color:var(--red)}.mini-bar-t.o{color:var(--orange)}
+
+/* ── HOW IT WORKS ── */
+.how-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;margin-top:3rem}
+.how-step{background:var(--bg2);border:1px solid var(--border);border-radius:1rem;padding:1.5rem;transition:all .3s;position:relative;overflow:hidden}
+.how-step::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#6B7AFF,#3ED598);opacity:0;transition:opacity .3s}
+.how-step:hover::before{opacity:1}
+.how-step:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.how-icon{font-size:1.8rem;margin-bottom:.8rem}
+.how-num{font-family:'Unbounded',sans-serif;font-size:2.5rem;font-weight:900;color:var(--border2);position:absolute;top:.8rem;right:1rem;line-height:1}
+.how-title{font-size:.92rem;font-weight:600;color:var(--text);margin-bottom:.4rem}
+.how-desc{font-size:.78rem;color:var(--muted);line-height:1.65}
+.how-results{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:3rem}
+.how-res{background:var(--bg2);border:1px solid var(--border);border-radius:1rem;padding:1.5rem;text-align:center;transition:background .3s}
+.how-res-n{font-family:'Unbounded',sans-serif;font-size:2rem;font-weight:700;background:linear-gradient(135deg,#8B97FF,#3ED598);-webkit-background-clip:text;-webkit-text-fill-color:transparent;display:block}
+.how-res-l{font-size:.78rem;color:var(--muted);margin-top:.3rem}
 
 /* ── PRODUCTS ── */
-.products-section{padding:6rem 5%}
-.prod-header{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem;margin-bottom:3rem}
 .prod-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
-.card{background:var(--bg2);border:1px solid var(--border);border-radius:1.2rem;overflow:hidden;cursor:pointer;transition:all .3s;position:relative}
-.card:hover{border-color:rgba(124,111,255,.3);transform:translateY(-4px);box-shadow:0 20px 60px rgba(0,0,0,.4)}
-.card.featured{border-color:rgba(124,111,255,.25);background:linear-gradient(160deg,rgba(124,111,255,.05),var(--bg2))}
+.card{background:var(--card);border:1px solid var(--border);border-radius:1.2rem;overflow:hidden;cursor:pointer;transition:all .3s;position:relative}
+.card:hover{border-color:rgba(107,122,255,.3);transform:translateY(-4px);box-shadow:var(--shadow)}
+.card.featured{border-color:rgba(107,122,255,.2);background:linear-gradient(160deg,rgba(107,122,255,.04),var(--card))}
 .card-badge{position:absolute;top:1rem;left:1rem;z-index:2;color:#fff;font-size:.62rem;font-weight:700;padding:.25rem .7rem;border-radius:2rem;letter-spacing:.06em;text-transform:uppercase}
-.badge-hit{background:linear-gradient(135deg,#7C6FFF,#A594FF)}
+.badge-hit{background:linear-gradient(135deg,#6B7AFF,#8B97FF)}
 .badge-new{background:linear-gradient(135deg,#3ED598,#2ab87e)}
-.card-img{height:160px;background:var(--bg3);display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--border);overflow:hidden;position:relative}
-/* mini sheet inside card */
-.cs{width:88%;background:var(--bg2);border-radius:.5rem;overflow:hidden;border:1px solid var(--border);font-size:.52rem}
-.cs-h{background:rgba(124,111,255,.1);display:flex;border-bottom:1px solid var(--border)}
+.card-img{height:160px;background:var(--bg3);display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--border);overflow:hidden;position:relative;transition:background .3s}
+.cs{width:88%;background:var(--bg2);border-radius:.5rem;overflow:hidden;border:1px solid var(--border);font-size:.52rem;transition:background .3s}
+.cs-h{background:rgba(107,122,255,.1);display:flex;border-bottom:1px solid var(--border)}
 .cs-h span,.cs-r span{flex:1;padding:3px 5px;border-right:1px solid var(--border);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted2)}
 .cs-h span{font-weight:700;font-size:.48rem;text-transform:uppercase}
-.cs-r{display:flex;border-bottom:1px solid rgba(255,255,255,.03)}
+.cs-r{display:flex;border-bottom:1px solid rgba(0,0,0,.04)}
 .cs-r span{color:var(--muted);font-size:.5rem}
-.cs-r span.g{color:var(--green)}
-.cs-r span.p{color:var(--accent2)}
-.cs-r span.o{color:var(--orange)}
-.cs-r span.r{color:var(--red)}
+.cs-r span.g{color:var(--green)}.cs-r span.p{color:var(--accent2)}.cs-r span.o{color:var(--orange)}.cs-r span.r{color:var(--red)}
 .cs-chart{display:flex;align-items:flex-end;gap:2px;padding:3px 5px;height:22px}
 .cs-b{border-radius:1px 1px 0 0;min-width:5px}
-.card-body{padding:1.2rem 1.4rem 1.6rem}
+.card-body{padding:1.2rem 1.4rem 1.4rem}
 .card-lbl{font-size:.68rem;color:var(--muted2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.3rem}
 .card-name{font-family:'Unbounded',sans-serif;font-size:1rem;font-weight:700;color:var(--text);margin-bottom:.4rem;line-height:1.3}
-.card-desc{font-size:.78rem;color:var(--muted);line-height:1.65;margin-bottom:.9rem}
-.card-inc{margin-bottom:.9rem}
+.card-desc{font-size:.78rem;color:var(--muted);line-height:1.65;margin-bottom:.8rem}
+.card-inc{margin-bottom:.8rem}
 .ci{display:flex;align-items:flex-start;gap:.4rem;font-size:.73rem;color:var(--muted);margin-bottom:.25rem}
 .ci::before{content:'✓';color:var(--green);font-weight:700;flex-shrink:0}
-.card-foot{display:flex;align-items:center;justify-content:space-between}
+.card-foot{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
 .price-row{display:flex;align-items:baseline;gap:.4rem}
-.price-main{font-family:'Unbounded',sans-serif;font-size:1.2rem;font-weight:700;color:var(--text)}
-.price-old{font-size:.78rem;color:var(--muted2);text-decoration:line-through}
-.btn-more{background:rgba(124,111,255,.12);border:1px solid rgba(124,111,255,.25);color:var(--accent2);padding:.5rem 1rem;border-radius:2rem;font-size:.78rem;font-weight:600;cursor:pointer;transition:all .2s}
-.btn-more:hover{background:rgba(124,111,255,.25)}
+.price-main{font-family:'Unbounded',sans-serif;font-size:1.15rem;font-weight:700;color:var(--text)}
+.price-old{font-size:.75rem;color:var(--muted2);text-decoration:line-through}
+.card-btns{display:flex;gap:.4rem;flex-shrink:0}
+.btn-buy-quick{background:linear-gradient(135deg,#6B7AFF,#8B97FF);color:#fff;padding:.45rem 1rem;border-radius:2rem;font-size:.75rem;font-weight:600;cursor:pointer;border:none;transition:all .2s;white-space:nowrap}
+.btn-buy-quick:hover{opacity:.85}
+.btn-more{background:rgba(107,122,255,.1);border:1px solid rgba(107,122,255,.22);color:var(--accent2);padding:.45rem .9rem;border-radius:2rem;font-size:.75rem;font-weight:600;cursor:pointer;transition:all .2s;white-space:nowrap}
+.btn-more:hover{background:rgba(107,122,255,.22)}
 /* bundle */
-.bundle{grid-column:1/-1;background:linear-gradient(135deg,rgba(124,111,255,.07),rgba(62,213,152,.04));border:1px solid rgba(124,111,255,.2);border-radius:1.2rem;padding:2rem 2.5rem;display:flex;align-items:center;justify-content:space-between;gap:2rem;flex-wrap:wrap}
+.bundle{grid-column:1/-1;background:linear-gradient(135deg,rgba(107,122,255,.07),rgba(62,213,152,.04));border:1px solid rgba(107,122,255,.2);border-radius:1.2rem;padding:2rem 2.5rem;display:flex;align-items:center;justify-content:space-between;gap:2rem;flex-wrap:wrap}
 .bundle-tags{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem}
-.btag{background:rgba(255,255,255,.05);border:1px solid var(--border2);color:var(--muted);padding:.2rem .7rem;border-radius:2rem;font-size:.7rem}
+.btag{background:var(--bg3);border:1px solid var(--border2);color:var(--muted);padding:.2rem .7rem;border-radius:2rem;font-size:.7rem}
 .bundle-price-old{font-size:.85rem;color:var(--muted2);text-decoration:line-through}
-.bundle-price{font-family:'Unbounded',sans-serif;font-size:1.8rem;font-weight:700;background:linear-gradient(135deg,#A594FF,#3ED598);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.bundle-price{font-family:'Unbounded',sans-serif;font-size:1.8rem;font-weight:700;background:linear-gradient(135deg,#8B97FF,#3ED598);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 
 /* ── RESULTS ── */
-.results-wrap{padding:6rem 5%;background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
-.results-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;margin-top:3rem;max-width:1200px;margin-left:auto;margin-right:auto}
-.res-card{background:var(--bg3);border:1px solid var(--border);border-radius:1rem;padding:1.5rem;text-align:center}
+.results-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;margin-top:3rem}
+.res-card{background:var(--card);border:1px solid var(--border);border-radius:1rem;padding:1.5rem;text-align:center;transition:background .3s}
 .res-icon{font-size:2rem;margin-bottom:.8rem}
 .res-title{font-family:'Unbounded',sans-serif;font-size:.82rem;font-weight:600;margin-bottom:.4rem}
 .res-desc{font-size:.77rem;color:var(--muted);line-height:1.6}
 
 /* ── REVIEWS ── */
-.rev-wrap{padding:6rem 5%;max-width:1200px;margin:0 auto}
 .rev-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:2.5rem}
-.rev-card{background:var(--bg2);border:1px solid var(--border);border-radius:1.2rem;padding:1.5rem}
+.rev-card{background:var(--card);border:1px solid var(--border);border-radius:1.2rem;padding:1.5rem;transition:background .3s}
 .rev-stars{color:var(--gold);font-size:.85rem;margin-bottom:.8rem}
 .rev-text{font-size:.84rem;color:var(--muted);line-height:1.75;margin-bottom:1.2rem}
 .rev-author{display:flex;align-items:center;gap:.8rem}
@@ -139,35 +176,67 @@ h2{font-family:'Unbounded',sans-serif;font-size:clamp(1.6rem,3vw,2.6rem);font-we
 .rev-name{font-size:.84rem;font-weight:600}
 .rev-sub{font-size:.7rem;color:var(--muted2)}
 
+/* ── REFERRAL ── */
+.ref-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:4rem;align-items:start}
+.ref-steps{display:flex;flex-direction:column;gap:1.2rem;margin-top:1.8rem}
+.ref-step{display:flex;align-items:flex-start;gap:1rem}
+.ref-step-n{width:32px;height:32px;border-radius:50%;background:var(--green);color:#000;font-weight:700;font-size:.85rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:.1rem}
+.ref-step-title{font-size:.9rem;font-weight:600;color:var(--text);margin-bottom:.25rem}
+.ref-step-desc{font-size:.8rem;color:var(--muted);line-height:1.6}
+.ref-right{display:flex;flex-direction:column;align-items:center;text-align:center}
+.ref-pct{font-family:'Unbounded',sans-serif;font-size:3.5rem;font-weight:700;color:var(--green);line-height:1}
+.ref-box,.ref-example{background:var(--bg2);border:1px solid var(--border);border-radius:1rem;padding:1.5rem;width:100%;text-align:center;margin-bottom:1rem;transition:background .3s}
+.ref-box-title{font-size:.95rem;font-weight:600;color:var(--text);margin-bottom:.4rem}
+.ref-box-desc{font-size:.8rem;color:var(--muted);line-height:1.6}
+
+/* ── TELEGRAM ── */
+.tg-grid{display:grid;grid-template-columns:1fr 1.3fr;gap:4rem;align-items:center}
+.tg-card{background:var(--bg);border:1px solid var(--border2);border-radius:1.2rem;padding:1.8rem;max-width:340px;width:100%;transition:background .3s}
+[data-theme="light"] .tg-card{background:var(--bg3)}
+.tg-ch-head{display:flex;align-items:center;gap:1rem;margin-bottom:1.2rem;padding-bottom:1.2rem;border-bottom:1px solid var(--border)}
+.tg-avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#29B6F6,#0288D1);display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0}
+.tg-ch-name{font-weight:700;font-size:.95rem;color:var(--text)}
+.tg-ch-handle{font-size:.75rem;color:var(--muted2);margin-top:.15rem}
+.tg-post{background:var(--bg2);border-radius:.6rem;padding:.8rem;margin-bottom:.5rem;transition:background .3s}
+.tg-post-title{font-size:.8rem;font-weight:600;color:var(--text);margin-bottom:.3rem}
+.tg-post-text{font-size:.75rem;color:var(--muted);line-height:1.6}
+.tg-stats{display:flex;gap:2rem;margin-top:1.2rem;padding-top:1rem;border-top:1px solid var(--border)}
+.tg-stat-n{display:block;font-family:'Unbounded',sans-serif;font-size:.85rem;font-weight:700;color:var(--text)}
+.tg-stat-l{font-size:.68rem;color:var(--muted2)}
+.tg-free-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.8rem}
+.tg-free-item{background:var(--bg2);border:1px solid var(--border);border-radius:.6rem;padding:.55rem .8rem;font-size:.78rem;color:var(--muted);transition:background .3s}
+.tg-nums{display:flex;align-items:center;gap:1.5rem;margin-top:1.5rem;flex-wrap:wrap}
+.tg-num{display:block;font-family:'Unbounded',sans-serif;font-size:1.5rem;font-weight:700;color:var(--text)}
+.tg-num-l{font-size:.7rem;color:var(--muted2);text-transform:uppercase;letter-spacing:.04em}
+.tg-num-sep{width:1px;height:36px;background:var(--border2);flex-shrink:0}
+
 /* ── FAQ ── */
-.faq-wrap{padding:6rem 5%;background:var(--bg2);border-top:1px solid var(--border)}
 .faq-inner{max-width:760px;margin:3rem auto 0}
 .faq-item{border-bottom:1px solid var(--border)}
 .faq-q{width:100%;background:none;border:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.3rem 0;text-align:left;color:var(--text);font-size:.93rem;font-weight:500;font-family:'Onest',sans-serif}
 .faq-arr{width:28px;height:28px;border-radius:50%;border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.8rem;flex-shrink:0;transition:all .3s}
-.faq-item.open .faq-arr{transform:rotate(45deg);background:rgba(124,111,255,.12);border-color:rgba(124,111,255,.3);color:var(--accent2)}
+.faq-item.open .faq-arr{transform:rotate(45deg);background:rgba(107,122,255,.12);border-color:rgba(107,122,255,.3);color:var(--accent2)}
 .faq-a{max-height:0;overflow:hidden;transition:max-height .35s ease}
 .faq-a-in{padding:0 0 1.3rem;font-size:.86rem;color:var(--muted);line-height:1.75}
 .faq-a-in strong{color:var(--text)}
 .faq-item.open .faq-a{max-height:300px}
 
 /* ── ORDER ── */
-.order-wrap{padding:6rem 5%;text-align:center;background:linear-gradient(160deg,rgba(124,111,255,.05) 0%,var(--bg) 60%);border-top:1px solid var(--border)}
-.order-box{max-width:520px;margin:3rem auto 0;background:var(--bg2);border:1px solid var(--border);border-radius:1.5rem;padding:2.5rem}
-.order-box select,.order-box input{width:100%;background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:.85rem 1rem;border-radius:.8rem;font-size:.9rem;font-family:'Onest',sans-serif;margin-bottom:.8rem;outline:none;transition:border-color .2s;-webkit-appearance:none;appearance:none}
-.order-box select:focus,.order-box input:focus{border-color:rgba(124,111,255,.4)}
+.order-box{max-width:520px;margin:2.5rem auto 0;background:var(--bg2);border:1px solid var(--border);border-radius:1.5rem;padding:2.5rem;transition:background .3s}
+.order-box select,.order-box input{width:100%;background:var(--input-bg);border:1px solid var(--border2);color:var(--text);padding:.85rem 1rem;border-radius:.8rem;font-size:.9rem;font-family:'Onest',sans-serif;margin-bottom:.8rem;outline:none;transition:border-color .2s,background .3s;-webkit-appearance:none;appearance:none}
+.order-box select:focus,.order-box input:focus{border-color:rgba(107,122,255,.4)}
 .promo-row{display:flex;gap:.6rem;margin-bottom:.8rem}
 .promo-row input{margin-bottom:0}
-.btn-promo{background:rgba(124,111,255,.1);border:1px solid rgba(124,111,255,.25);color:var(--accent2);padding:.85rem 1.2rem;border-radius:.8rem;font-size:.82rem;font-weight:600;cursor:pointer;white-space:nowrap;transition:all .2s;font-family:'Onest',sans-serif}
-.btn-promo:hover{background:rgba(124,111,255,.2)}
+.btn-promo{background:rgba(107,122,255,.1);border:1px solid rgba(107,122,255,.25);color:var(--accent2);padding:.85rem 1.2rem;border-radius:.8rem;font-size:.82rem;font-weight:600;cursor:pointer;white-space:nowrap;transition:all .2s;font-family:'Onest',sans-serif}
+.btn-promo:hover{background:rgba(107,122,255,.2)}
 .order-total{display:flex;justify-content:space-between;align-items:center;padding:1rem 0;border-top:1px solid var(--border);margin-bottom:1.2rem}
 .order-total .lbl{font-size:.84rem;color:var(--muted)}
-.order-total .val{font-family:'Unbounded',sans-serif;font-size:1.3rem;font-weight:700;background:linear-gradient(135deg,#A594FF,#3ED598);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.order-note{font-size:.7rem;color:var(--muted2);line-height:1.6;margin-top:.8rem}
+.order-total .val{font-family:'Unbounded',sans-serif;font-size:1.3rem;font-weight:700;background:linear-gradient(135deg,#8B97FF,#3ED598);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.order-note{font-size:.7rem;color:var(--muted2);line-height:1.6;margin-top:.8rem;text-align:center}
 .order-note a{color:var(--muted);text-decoration:underline}
 
 /* ── FOOTER ── */
-footer{background:var(--bg);border-top:1px solid var(--border);padding:3rem 5% 2rem}
+footer{background:var(--bg);border-top:1px solid var(--border);padding:3rem 5% 2rem;transition:background .3s}
 .foot-inner{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1.5rem;margin-bottom:2rem;padding-bottom:2rem;border-bottom:1px solid var(--border)}
 .foot-links{display:flex;gap:2rem;flex-wrap:wrap}
 .foot-links a{font-size:.8rem;color:var(--muted2);text-decoration:none;transition:color .2s}
@@ -176,16 +245,15 @@ footer{background:var(--bg);border-top:1px solid var(--border);padding:3rem 5% 2
 
 /* ── MODAL ── */
 .overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.82);backdrop-filter:blur(12px);align-items:center;justify-content:center;padding:1rem}
+[data-theme="light"] .overlay{background:rgba(0,0,0,.6)}
 .overlay.open{display:flex}
-.modal-rich{display:flex;width:min(1100px,96vw);max-height:90vh;background:var(--bg2);border:1px solid var(--border2);border-radius:1.5rem;overflow:hidden;animation:slideUp .3s ease}
-
-/* modal left */
+.modal-rich{display:flex;width:min(1100px,96vw);max-height:90vh;background:var(--bg2);border:1px solid var(--border2);border-radius:1.5rem;overflow:hidden;animation:slideUp .3s ease;transition:background .3s}
 .ml{width:290px;flex-shrink:0;padding:2rem 1.8rem;border-right:1px solid var(--border);overflow-y:auto;display:flex;flex-direction:column;position:relative}
-.ml-tag{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--accent2);background:rgba(124,111,255,.1);border:1px solid rgba(124,111,255,.2);display:inline-block;padding:.28rem .75rem;border-radius:2rem;margin-bottom:.8rem}
+.ml-tag{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--accent2);background:rgba(107,122,255,.1);border:1px solid rgba(107,122,255,.2);display:inline-block;padding:.28rem .75rem;border-radius:2rem;margin-bottom:.8rem}
 .ml-name{font-family:'Unbounded',sans-serif;font-size:1.1rem;font-weight:700;color:var(--text);line-height:1.3;margin-bottom:.5rem}
 .ml-desc{font-size:.82rem;color:var(--muted);line-height:1.7;margin-bottom:1rem}
 .ml-price-row{display:flex;align-items:baseline;gap:.5rem;margin-bottom:.3rem}
-.ml-price{font-family:'Unbounded',sans-serif;font-size:1.7rem;font-weight:700;background:linear-gradient(135deg,#A594FF,#3ED598);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.ml-price{font-family:'Unbounded',sans-serif;font-size:1.7rem;font-weight:700;background:linear-gradient(135deg,#8B97FF,#3ED598);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .ml-old{font-size:.9rem;color:var(--muted2);text-decoration:line-through}
 .ml-split{font-size:.7rem;color:var(--muted2);margin-bottom:1.2rem}
 .ml-split span{color:var(--accent2)}
@@ -196,57 +264,54 @@ footer{background:var(--bg);border-top:1px solid var(--border);padding:3rem 5% 2
 .ml-note{font-size:.68rem;color:var(--muted2);text-align:center;margin-top:.7rem;line-height:1.5}
 .modal-close{position:absolute;top:1.2rem;right:1.2rem;width:30px;height:30px;border-radius:50%;background:var(--bg3);border:1px solid var(--border);cursor:pointer;color:var(--muted);font-size:.9rem;display:flex;align-items:center;justify-content:center;transition:all .2s}
 .modal-close:hover{color:var(--text);border-color:var(--muted)}
-
-/* modal right = spreadsheet */
 .mr{flex:1;display:flex;flex-direction:column;overflow:hidden;background:#161722;min-width:0}
+[data-theme="light"] .mr{background:#F0F2FA}
 .sh-toolbar{background:#1e1f2e;border-bottom:1px solid rgba(255,255,255,.06);padding:.55rem 1rem;display:flex;align-items:center;gap:1.2rem;flex-shrink:0}
+[data-theme="light"] .sh-toolbar{background:#E8EAF6;border-bottom:1px solid rgba(0,0,0,.07)}
 .sh-logo{display:flex;align-items:center;gap:.4rem;font-size:.72rem;color:var(--muted);font-weight:500}
 .sh-tabs-top{display:flex;gap:.25rem;flex-wrap:wrap}
 .stab{font-size:.7rem;padding:.28rem .75rem;border-radius:.35rem;cursor:pointer;color:var(--muted2);transition:all .15s;border:1px solid transparent;white-space:nowrap;font-family:'Onest',sans-serif}
 .stab:hover{background:rgba(255,255,255,.05);color:var(--muted)}
-.stab.active{background:rgba(124,111,255,.15);border-color:rgba(124,111,255,.3);color:var(--accent2);font-weight:600}
+.stab.active{background:rgba(107,122,255,.15);border-color:rgba(107,122,255,.3);color:var(--accent2);font-weight:600}
+[data-theme="light"] .stab:hover{background:rgba(0,0,0,.05)}
 .sh-col-bar{display:flex;background:#1e1f2e;border-bottom:1px solid rgba(255,255,255,.05);flex-shrink:0}
+[data-theme="light"] .sh-col-bar{background:#E8EAF6;border-bottom:1px solid rgba(0,0,0,.07)}
 .sh-col-num{width:34px;flex-shrink:0;font-size:.57rem;color:var(--muted2);padding:3px 4px;text-align:center;border-right:1px solid rgba(255,255,255,.05)}
 .sh-col-h{font-size:.58rem;color:var(--muted2);padding:3px 6px;text-align:center;border-right:1px solid rgba(255,255,255,.05);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sh-body{flex:1;overflow:auto}
 .sh-row{display:flex;border-bottom:1px solid rgba(255,255,255,.035)}
+[data-theme="light"] .sh-row{border-bottom:1px solid rgba(0,0,0,.05)}
 .sh-row:hover{background:rgba(255,255,255,.018)}
-.sh-row.r-head{background:rgba(124,111,255,.07)}
+[data-theme="light"] .sh-row:hover{background:rgba(0,0,0,.02)}
+.sh-row.r-head{background:rgba(107,122,255,.07)}
 .sh-row.r-sec{background:rgba(255,255,255,.025)}
-.sh-rn{width:34px;flex-shrink:0;font-size:.55rem;color:var(--muted2);padding:4px 4px;text-align:center;border-right:1px solid rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center}
+[data-theme="light"] .sh-row.r-sec{background:rgba(0,0,0,.03)}
+.sh-rn{width:34px;flex-shrink:0;font-size:.55rem;color:var(--muted2);padding:4px;text-align:center;border-right:1px solid rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center}
 .sh-c{padding:4px 7px;font-size:.65rem;color:var(--muted);border-right:1px solid rgba(255,255,255,.035);display:flex;align-items:center;overflow:hidden;white-space:nowrap;min-width:0}
-.sh-c.bold{font-weight:700;color:var(--text)}
-.sh-c.ctr{justify-content:center}
-.sh-c.g{color:var(--green)}
-.sh-c.r{color:var(--red)}
-.sh-c.o{color:var(--orange)}
-.sh-c.p{color:var(--accent2)}
-.sh-c.m{color:var(--muted2);font-style:italic}
-/* chips */
+[data-theme="light"] .sh-c{border-right:1px solid rgba(0,0,0,.05)}
+.sh-c.bold{font-weight:700;color:var(--text)}.sh-c.ctr{justify-content:center}
+.sh-c.g{color:var(--green)}.sh-c.r{color:var(--red)}.sh-c.o{color:var(--orange)}.sh-c.p{color:var(--accent2)}.sh-c.m{color:var(--muted2);font-style:italic}
 .chip{display:inline-flex;align-items:center;padding:1px 7px;border-radius:2rem;font-size:.6rem;font-weight:600}
-.chip.cg{background:rgba(62,213,152,.15);color:var(--green)}
-.chip.cr{background:rgba(255,87,87,.15);color:var(--red)}
-.chip.co{background:rgba(255,140,66,.15);color:var(--orange)}
-.chip.cp{background:rgba(124,111,255,.15);color:var(--accent2)}
-.chip.cgr{background:rgba(255,255,255,.07);color:var(--muted)}
-/* progress bar */
+.chip.cg{background:rgba(62,213,152,.15);color:var(--green)}.chip.cr{background:rgba(255,87,87,.15);color:var(--red)}
+.chip.co{background:rgba(255,140,66,.15);color:var(--orange)}.chip.cp{background:rgba(107,122,255,.15);color:var(--accent2)}.chip.cgr{background:rgba(128,128,128,.1);color:var(--muted)}
 .bar-w{display:flex;align-items:center;gap:5px;width:100%}
-.bar-t{flex:1;height:4px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden}
+.bar-t{flex:1;height:4px;background:rgba(128,128,128,.15);border-radius:2px;overflow:hidden}
 .bar-f{height:100%;border-radius:2px}
 .bar-pct{font-size:.58rem;color:var(--muted2);flex-shrink:0;min-width:26px}
-/* checkbox */
 .ck{width:11px;height:11px;border-radius:2px;display:inline-flex;align-items:center;justify-content:center;font-size:.52rem;flex-shrink:0}
-.ck.done{background:var(--green);color:#000}
-.ck.todo{border:1.5px solid var(--muted2)}
-.ck.skip{background:rgba(255,87,87,.2);color:var(--red)}
-/* bottom tab bar */
+.ck.done{background:var(--green);color:#000}.ck.todo{border:1.5px solid var(--muted2)}.ck.skip{background:rgba(255,87,87,.2);color:var(--red)}
 .sh-botbar{background:#1e1f2e;border-top:1px solid rgba(255,255,255,.05);padding:0 1rem;display:flex;align-items:flex-end;flex-shrink:0;overflow-x:auto}
+[data-theme="light"] .sh-botbar{background:#E8EAF6;border-top:1px solid rgba(0,0,0,.07)}
 .sbot{padding:.45rem 1rem;font-size:.65rem;color:var(--muted2);cursor:pointer;border-radius:.35rem .35rem 0 0;transition:all .15s;white-space:nowrap;border:1px solid transparent;border-bottom:none;margin-right:2px;font-family:'Onest',sans-serif}
 .sbot:hover{background:rgba(255,255,255,.04);color:var(--muted)}
 .sbot.active{background:#161722;color:var(--text);font-weight:600;border-color:rgba(255,255,255,.07)}
+[data-theme="light"] .sbot.active{background:#F0F2FA}
 
+
+.logo-plan-text{fill:white;transition:fill .3s}
+[data-theme="light"] .logo-plan-text{fill:#0F1117}
 /* ── TOAST ── */
-.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(100px);z-index:300;opacity:0;transition:all .4s cubic-bezier(.16,1,.3,1);background:linear-gradient(135deg,#7C6FFF,#A594FF);color:#fff;padding:.9rem 2rem;border-radius:2rem;font-size:.86rem;font-weight:600;box-shadow:0 16px 40px rgba(124,111,255,.4);white-space:nowrap}
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(100px);z-index:300;opacity:0;transition:all .4s cubic-bezier(.16,1,.3,1);background:linear-gradient(135deg,#6B7AFF,#8B97FF);color:#fff;padding:.9rem 2rem;border-radius:2rem;font-size:.86rem;font-weight:600;box-shadow:0 16px 40px rgba(107,122,255,.4);white-space:nowrap}
 .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
 
 /* ── ANIMATE ── */
@@ -255,32 +320,146 @@ footer{background:var(--bg);border-top:1px solid var(--border);padding:3rem 5% 2
 .d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}
 
 /* ── RESPONSIVE ── */
-@media(max-width:1024px){.prod-grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:768px){
-  .nav-links{display:none}
-  .prob-grid{grid-template-columns:1fr}
-  .prod-grid{grid-template-columns:1fr}
+@media(max-width:1024px){
+  .prod-grid{grid-template-columns:repeat(2,1fr)}
+  .how-steps{grid-template-columns:repeat(2,1fr)}
   .results-grid{grid-template-columns:repeat(2,1fr)}
+  .rev-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:768px){
+  /* Nav */
+  .nav-links{display:none}
+  .section-wrap{padding:4rem 4%}
+  /* Hero */
+  .hero{padding:6rem 5% 3rem;min-height:auto}
+  .hero h1{font-size:clamp(1.8rem,7vw,2.8rem)}
+  .hero-sub{font-size:.9rem}
+  .hero-btns{gap:.7rem}
+  .btn-primary,.btn-ghost{padding:.8rem 1.4rem;font-size:.85rem}
+  .hero-stats{gap:1rem 1.5rem;padding:1.2rem 1.5rem;flex-wrap:wrap;justify-content:center}
+  .stat-n{font-size:1.3rem}
+  .stat-l{font-size:.65rem}
+  /* Sections */
+  .prob-grid,.tg-grid,.ref-grid{grid-template-columns:1fr;gap:2rem}
+  .prod-grid{grid-template-columns:1fr}
+  .how-steps{grid-template-columns:1fr;gap:1rem}
+  .how-results{grid-template-columns:repeat(2,1fr);gap:1rem}
+  .results-grid{grid-template-columns:repeat(2,1fr);gap:1rem}
   .rev-grid{grid-template-columns:1fr}
-  .modal-rich{flex-direction:column;max-height:95vh;width:96vw}
-  .ml{width:100%;border-right:none;border-bottom:1px solid var(--border);max-height:42vh}
-  .mr{min-height:280px}
-  .bundle{flex-direction:column}
-  .hero-stats{gap:1.5rem;padding:1.5rem}
+  /* Typography */
+  h2{font-size:clamp(1.3rem,5.5vw,1.8rem)}
+  .hero-split{font-size:.7rem}
+  /* Cards */
+  .card-foot{flex-wrap:wrap;gap:.5rem}
+  .card-btns{width:100%;justify-content:stretch}
+  .btn-buy-quick,.btn-more{flex:1;text-align:center}
+  .bundle{flex-direction:column;gap:1.2rem}
+  .bundle-price{font-size:1.4rem}
+  /* How */
+  .how-step{padding:1.2rem}
+  .how-num{font-size:1.8rem}
+  /* Referral */
+  .ref-right{margin-top:1rem}
+  .ref-pct{font-size:2.8rem}
+  .ref-box,.ref-example{padding:1.2rem}
+  /* Telegram */
+  .tg-nums{gap:.8rem}
+  .tg-num{font-size:1.2rem}
+  .tg-free-grid{grid-template-columns:1fr 1fr}
+  /* Modal */
+  .modal-rich{flex-direction:column;max-height:92vh;width:96vw;border-radius:1rem}
+  .ml{width:100%;border-right:none;border-bottom:1px solid var(--border);max-height:44vh;padding:1.2rem 1.4rem}
+  .mr{min-height:260px}
+  .ml-name{font-size:.95rem}
+  .ml-price{font-size:1.4rem}
+  /* Order */
+  .order-box{padding:1.5rem}
+  /* Footer */
+  .foot-inner{flex-direction:column;align-items:flex-start;gap:1.2rem}
+  .foot-links{gap:1.2rem;flex-wrap:wrap}
+  .foot-bottom{flex-direction:column;gap:.5rem;font-size:.68rem}
+  /* Scroll to top */
+  #scroll-top{bottom:1.2rem;right:1.2rem;width:38px;height:38px;font-size:.95rem}
+}
+@media(max-width:480px){
+  .section-wrap{padding:3rem 4%}
+  .hero h1{font-size:clamp(1.6rem,7vw,2.2rem)}
+  .hero-btns{flex-direction:column;align-items:center}
+  .btn-primary,.btn-ghost{width:100%;text-align:center}
+  .prod-grid{gap:1rem}
+  .how-results,.results-grid{grid-template-columns:1fr}
+  .tg-free-grid{grid-template-columns:1fr}
+  .tg-nums{flex-direction:column;gap:.5rem}
+  .tg-num-sep{display:none}
+  .hero-stats{gap:.8rem;padding:1rem}
+  h2{font-size:clamp(1.25rem,6vw,1.6rem)}
+  .bundle{padding:1.4rem}
+  .ref-grid{gap:1.5rem}
+  .card-body{padding:1rem 1.1rem 1.2rem}
+  .card-desc{font-size:.75rem}
+  .faq-q{font-size:.85rem}
+  .faq-a-in{font-size:.82rem}
+  .how-step .how-desc{font-size:.75rem}
+  .modal-rich{border-radius:.8rem}
+  .ml{max-height:48vh;padding:1rem 1.2rem}
+  .order-box{padding:1.2rem}
+  .order-box select,.order-box input{padding:.75rem .9rem;font-size:.85rem}
+}
+/* Hamburger nav for mobile */
+.nav-hamburger{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:.4rem;background:var(--bg3);border:1px solid var(--border2);border-radius:.5rem}
+.nav-hamburger span{display:block;width:20px;height:2px;background:var(--text);border-radius:2px;transition:all .3s}
+@media(max-width:768px){
+  .nav-hamburger{display:flex}
+  .nav-mobile{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:99;background:var(--bg);flex-direction:column;align-items:center;justify-content:center;gap:2rem;transition:opacity .3s}
+  .nav-mobile.open{display:flex}
+  .nav-mobile a{font-size:1.3rem;font-weight:600;color:var(--text);text-decoration:none;letter-spacing:-.02em}
+  .nav-mobile a:hover{color:var(--accent2)}
+  .nav-mobile .close-btn{position:absolute;top:1.5rem;right:1.5rem;background:var(--bg3);border:1px solid var(--border);color:var(--muted);width:40px;height:40px;border-radius:50%;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
 }
 </style>
+  <meta property="og:title" content="PLAN•GO — Таблицы Google Sheets">
+  <meta property="og:description" content="Готовые таблицы с автоматической аналитикой. Привычки, задачи и финансы — в одной системе.">
+  <meta property="og:type" content="website">
+  <meta name="description" content="Готовые Google Sheets таблицы для отслеживания привычек, задач и финансов. Автоматическая аналитика, красивый дизайн.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%236B7AFF'/><path d='M8 24L18 14M18 14H11M18 14V21' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 </head>
 <body>
 
+<!-- MOBILE NAV OVERLAY -->
+<div class="nav-mobile" id="nav-mobile">
+  <button class="close-btn" onclick="closeMobileNav()">✕</button>
+  <a href="#products" onclick="closeMobileNav()">Таблицы</a>
+  <a href="#how" onclick="closeMobileNav()">Как работает</a>
+  <a href="#telegram" onclick="closeMobileNav()">Telegram</a>
+  <a href="#reviews" onclick="closeMobileNav()">Отзывы</a>
+  <a href="#faq" onclick="closeMobileNav()">FAQ</a>
+  <a href="#order" onclick="closeMobileNav()" style="color:var(--accent2);font-weight:700">Купить →</a>
+</div>
+
 <!-- NAV -->
 <nav>
-  <a class="nav-logo" href="#">ПЛАН•GO</a>
+  <a class="nav-logo" href="#">
+    <svg width="128" height="34" viewBox="0 0 128 34" xmlns="http://www.w3.org/2000/svg">
+      <text x="0" y="25" font-family="Unbounded,sans-serif" font-size="19" font-weight="700" letter-spacing="-0.5" class="logo-plan-text" fill="white">PLAN</text>
+      <line x1="63" y1="9"  x2="77" y2="9"  stroke="#6B7AFF" stroke-width="3.8" stroke-linecap="round"/>
+      <line x1="77" y1="9"  x2="63" y2="27" stroke="#6B7AFF" stroke-width="3.8" stroke-linecap="round"/>
+      <text x="81" y="25" font-family="Unbounded,sans-serif" font-size="19" font-weight="700" letter-spacing="-0.5" fill="#6B7AFF">p</text>
+    </svg>
+  </a>
   <div class="nav-links">
     <a href="#products">Таблицы</a>
+    <a href="#how">Как работает</a>
+    <a href="#telegram">Telegram</a>
     <a href="#reviews">Отзывы</a>
     <a href="#faq">FAQ</a>
   </div>
-  <a class="nav-cta" href="#order">Купить →</a>
+  <button class="nav-hamburger" onclick="openMobileNav()" aria-label="Меню">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="nav-right">
+    <button class="theme-btn" onclick="toggleTheme()" id="theme-btn" title="Сменить тему">🌙</button>
+    <a class="nav-cta" href="#order">Купить →</a>
+  </div>
 </nav>
 
 <!-- HERO -->
@@ -296,59 +475,105 @@ footer{background:var(--bg);border-top:1px solid var(--border);padding:3rem 5% 2
   </div>
   <p class="hero-split">от <span>490 ₽</span> · или 4 платежа от <span>138 ₽</span> через Яндекс Сплит</p>
   <div class="hero-stats">
-    <div><div class="stat-n">1 000+</div><div class="stat-l">пользователей</div></div>
+    <div><div class="stat-n" data-count="1000" data-suffix="+">0+</div><div class="stat-l">пользователей</div></div>
     <div><div class="stat-n">4.9★</div><div class="stat-l">578 оценок</div></div>
-    <div><div class="stat-n">6</div><div class="stat-l">таблиц</div></div>
-    <div><div class="stat-n">5 мин</div><div class="stat-l">до запуска</div></div>
+    <div><div class="stat-n" data-count="6">0</div><div class="stat-l">таблиц</div></div>
+    <div><div class="stat-n" data-count="5" data-suffix=" мин">0 мин</div><div class="stat-l">до запуска</div></div>
   </div>
 </section>
 
 <!-- PROBLEM -->
-<div class="section" id="how">
-  <div class="prob-grid">
-    <div>
-      <div class="tag">Проблема</div>
-      <h2>Дисциплина не работает<br>без <span class="grad">системы</span></h2>
-      <div class="prob-list">
-        <div class="prob-item"><span style="font-size:1.1rem;flex-shrink:0">😫</span><p>Список задач растёт быстрее, чем вы их выполняете</p></div>
-        <div class="prob-item"><span style="font-size:1.1rem;flex-shrink:0">📉</span><p>Привычки держатся 2–3 недели и срываются</p></div>
-        <div class="prob-item"><span style="font-size:1.1rem;flex-shrink:0">💸</span><p>Деньги «куда-то уходят», но непонятно куда</p></div>
-        <div class="prob-item"><span style="font-size:1.1rem;flex-shrink:0">🌀</span><p>В голове постоянное ощущение хаоса</p></div>
+<div class="section-wrap">
+  <div class="section-inner">
+    <div class="prob-grid" id="how-anchor">
+      <div>
+        <div class="tag">Проблема</div>
+        <h2>Дисциплина не работает<br>без <span class="grad">системы</span></h2>
+        <div class="prob-list">
+          <div class="prob-item fi"><span style="font-size:1.1rem;flex-shrink:0">😫</span><p>Список задач растёт быстрее, чем вы их выполняете</p></div>
+          <div class="prob-item fi d1"><span style="font-size:1.1rem;flex-shrink:0">📉</span><p>Привычки держатся 2–3 недели и срываются</p></div>
+          <div class="prob-item fi d2"><span style="font-size:1.1rem;flex-shrink:0">💸</span><p>Деньги «куда-то уходят», но непонятно куда</p></div>
+          <div class="prob-item fi d3"><span style="font-size:1.1rem;flex-shrink:0">🌀</span><p>В голове постоянное ощущение хаоса</p></div>
+        </div>
+      </div>
+      <div class="mock-box fi d1">
+        <div class="mock-bar">
+          <div class="mdb" style="background:#FF5757"></div>
+          <div class="mdb" style="background:#FFB800"></div>
+          <div class="mdb" style="background:#3ED598"></div>
+          <span class="mock-ttxt">📊 Финансовый трекер — Апрель 2026</span>
+        </div>
+        <table class="mini-table">
+          <tr><th>Категория</th><th>Бюджет</th><th>Факт</th><th>%</th></tr>
+          <tr><td>🏠 Аренда</td><td class="p">35 000</td><td>35 000</td><td><div class="mini-bar-w"><div class="mini-bar" style="background:#FF5757;width:100%"></div><span class="mini-bar-t r">100%</span></div></td></tr>
+          <tr><td>🛒 Продукты</td><td class="p">25 000</td><td>18 500</td><td><div class="mini-bar-w"><div class="mini-bar" style="background:#3ED598;width:74%"></div><span class="mini-bar-t g">74%</span></div></td></tr>
+          <tr><td>☕ Кафе</td><td class="p">8 000</td><td class="r">9 300</td><td><div class="mini-bar-w"><div class="mini-bar" style="background:#FF5757;width:100%"></div><span class="mini-bar-t r">116%</span></div></td></tr>
+          <tr><td>🚗 Транспорт</td><td class="p">5 000</td><td>4 400</td><td><div class="mini-bar-w"><div class="mini-bar" style="background:#FFB800;width:88%"></div><span class="mini-bar-t o">88%</span></div></td></tr>
+          <tr><td>💰 Накопления</td><td class="p">15 000</td><td class="g">15 000</td><td><div class="mini-bar-w"><div class="mini-bar" style="background:#3ED598;width:100%"></div><span class="mini-bar-t g">✅</span></div></td></tr>
+        </table>
+        <div style="display:flex;justify-content:flex-end;gap:1.5rem;margin-top:.5rem;padding-top:.5rem;border-top:1px solid var(--border)">
+          <span style="font-size:.6rem;color:var(--green)">Доход: 85 000 ₽</span>
+          <span style="font-size:.6rem;color:var(--muted2)">Расход: 67 200 ₽</span>
+          <span style="font-size:.6rem;color:var(--accent2)">Свободно: 17 800 ₽</span>
+        </div>
       </div>
     </div>
-    <div class="mock-box fi">
-      <div class="mock-bar">
-        <div class="mdb" style="background:#FF5757"></div>
-        <div class="mdb" style="background:#FFB800"></div>
-        <div class="mdb" style="background:#3ED598"></div>
-        <span class="mock-title-txt">📊 Финансовый трекер — Апрель 2026</span>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<div class="section-wrap section-bg" id="how">
+  <div class="section-inner">
+    <div class="tag">Как это работает</div>
+    <h2>4 простых шага <span class="grad">до контроля</span></h2>
+    <div class="how-steps">
+      <div class="how-step fi">
+        <div class="how-num">01</div>
+        <div class="how-icon">🎯</div>
+        <div class="how-title">Выбираете таблицу</div>
+        <div class="how-desc">Определитесь, что хотите улучшить: привычки, задачи или финансы</div>
       </div>
-      <table class="mini-table">
-        <tr><th>Категория</th><th>Бюджет</th><th>Факт</th><th>Остаток</th><th>%</th></tr>
-        <tr><td>🏠 Аренда</td><td class="p">35 000</td><td>35 000</td><td class="r">0</td><td><div class="mini-bar-wrap"><div class="mini-bar" style="background:#FF5757;width:100%"></div><span class="mini-bar-txt">100%</span></div></td></tr>
-        <tr><td>🛒 Продукты</td><td class="p">25 000</td><td>18 500</td><td class="g">6 500</td><td><div class="mini-bar-wrap"><div class="mini-bar" style="background:#3ED598;width:74%"></div><span class="mini-bar-txt">74%</span></div></td></tr>
-        <tr><td>☕ Кафе</td><td class="p">8 000</td><td class="r">9 300</td><td class="r">−1 300</td><td><div class="mini-bar-wrap"><div class="mini-bar" style="background:#FF5757;width:100%"></div><span class="mini-bar-txt">116%</span></div></td></tr>
-        <tr><td>🚗 Транспорт</td><td class="p">5 000</td><td>4 400</td><td class="g">600</td><td><div class="mini-bar-wrap"><div class="mini-bar" style="background:#FFB800;width:88%"></div><span class="mini-bar-txt">88%</span></div></td></tr>
-        <tr><td>💰 Накопления</td><td class="p">15 000</td><td class="g">15 000</td><td class="g">0</td><td><div class="mini-bar-wrap"><div class="mini-bar" style="background:#3ED598;width:100%"></div><span class="mini-bar-txt">✅</span></div></td></tr>
-      </table>
-      <div style="display:flex;justify-content:flex-end;gap:1.5rem;margin-top:.5rem;padding-top:.5rem;border-top:1px solid var(--border)">
-        <span style="font-size:.6rem;color:var(--green)">Доход: 85 000 ₽</span>
-        <span style="font-size:.6rem;color:var(--muted2)">Расход: 67 200 ₽</span>
-        <span style="font-size:.6rem;color:var(--accent2)">Свободно: 17 800 ₽</span>
+      <div class="how-step fi d1">
+        <div class="how-num">02</div>
+        <div class="how-icon">💳</div>
+        <div class="how-title">Оплачиваете</div>
+        <div class="how-desc">Безопасная оплата через Яндекс Сплит или банковскую карту</div>
+      </div>
+      <div class="how-step fi d2">
+        <div class="how-num">03</div>
+        <div class="how-icon">📧</div>
+        <div class="how-title">Получаете на email</div>
+        <div class="how-desc">Ссылка на таблицу приходит мгновенно после оплаты</div>
+      </div>
+      <div class="how-step fi d3">
+        <div class="how-num">04</div>
+        <div class="how-icon">🚀</div>
+        <div class="how-title">Копируете и используете</div>
+        <div class="how-desc">Таблица копируется на ваш Google Диск за 1 клик</div>
+      </div>
+    </div>
+    <div style="margin-top:3rem">
+      <div class="tag" style="display:inline-flex">Результаты</div>
+      <h2 style="margin-top:.5rem">Результаты наших <span class="grad">пользователей</span></h2>
+      <div class="how-results" style="margin-top:1.5rem">
+        <div class="how-res fi"><span class="how-res-n" data-count="80" data-suffix="%">0%</span><div class="how-res-l">привычек выполняется</div></div>
+        <div class="how-res fi d1"><span class="how-res-n" data-count="3" data-suffix="ч">0ч</span><div class="how-res-l">часа экономии в неделю</div></div>
+        <div class="how-res fi d2"><span class="how-res-n" data-count="40" data-suffix="%">0%</span><div class="how-res-l">больше накоплений</div></div>
       </div>
     </div>
   </div>
 </div>
 
 <!-- PRODUCTS -->
-<section class="products-section" id="products">
-  <div style="max-width:1200px;margin:0 auto">
-    <div class="prod-header">
-      <div><div class="tag">Таблицы</div><h2>Выбери <span class="grad">свою систему</span></h2></div>
+<section class="section-wrap" id="products">
+  <div class="section-inner">
+    <div style="margin-bottom:3rem">
+      <div class="tag">Таблицы</div>
+      <h2>Выбери <span class="grad">свою систему</span></h2>
     </div>
     <div class="prod-grid">
 
-      <!-- 1 -->
+      <!-- 1 Трекер привычек -->
       <div class="card fi" onclick="openModal('490')">
         <div class="card-img">
           <div class="cs">
@@ -357,7 +582,7 @@ footer{background:var(--bg);border-top:1px solid var(--border);padding:3rem 5% 2
             <div class="cs-r"><span>🏃 Зарядка</span><span class="g">✓</span><span class="g">✓</span><span></span><span class="g">✓</span><span class="o">71%</span></div>
             <div class="cs-r"><span>📚 Чтение</span><span class="g">✓</span><span></span><span class="g">✓</span><span class="g">✓</span><span class="o">71%</span></div>
             <div class="cs-r"><span>🧘 Медитация</span><span class="g">✓</span><span class="g">✓</span><span class="g">✓</span><span class="g">✓</span><span class="g">86%</span></div>
-            <div class="cs-chart"><div class="cs-b" style="height:60%;background:#7C6FFF;flex:1"></div><div class="cs-b" style="height:80%;background:#A594FF;flex:1"></div><div class="cs-b" style="height:55%;background:#3ED598;flex:1"></div><div class="cs-b" style="height:90%;background:#7C6FFF;flex:1"></div><div class="cs-b" style="height:70%;background:#A594FF;flex:1"></div></div>
+            <div class="cs-chart"><div class="cs-b" style="height:60%;background:#6B7AFF;flex:1"></div><div class="cs-b" style="height:80%;background:#8B97FF;flex:1"></div><div class="cs-b" style="height:55%;background:#3ED598;flex:1"></div><div class="cs-b" style="height:90%;background:#6B7AFF;flex:1"></div><div class="cs-b" style="height:70%;background:#8B97FF;flex:1"></div></div>
           </div>
         </div>
         <div class="card-body">
@@ -366,17 +591,20 @@ footer{background:var(--bg);border-top:1px solid var(--border);padding:3rem 5% 2
           <div class="card-desc">Система формирования привычек на 2 года с автоматическими диаграммами.</div>
           <div class="card-inc">
             <div class="ci">Дашборд с аналитикой за год</div>
-            <div class="ci">Пуль дня: сон, энергия, настроение</div>
+            <div class="ci">Пульс дня: сон, энергия, настроение</div>
             <div class="ci">До 20 привычек одновременно</div>
           </div>
           <div class="card-foot">
             <div class="price-row"><span class="price-old">990 ₽</span><span class="price-main">490 ₽</span></div>
-            <button class="btn-more" onclick="event.stopPropagation();openModal('490')">Подробнее →</button>
+            <div class="card-btns">
+              <button class="btn-buy-quick" onclick="event.stopPropagation();quickBuy('490')">Купить</button>
+              <button class="btn-more" onclick="event.stopPropagation();openModal('490')">Подробнее</button>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- 2 -->
+      <!-- 2 Недельный планер -->
       <div class="card featured fi d1" onclick="openModal('590')">
         <div class="card-badge badge-hit">Хит</div>
         <div class="card-img">
@@ -385,8 +613,8 @@ footer{background:var(--bg);border-top:1px solid var(--border);padding:3rem 5% 2
             <div class="cs-r"><span>🎯 Цель 1</span><span class="g">✓</span><span class="g">✓</span><span class="g">✓</span><span class="g">✓</span><span class="g">100%</span></div>
             <div class="cs-r"><span>📋 Задача</span><span class="g">✓</span><span class="g">✓</span><span></span><span class="g">✓</span><span class="p">75%</span></div>
             <div class="cs-r"><span>⚡ Спорт</span><span class="g">✓</span><span></span><span class="g">✓</span><span></span><span class="o">50%</span></div>
-            <div style="padding:3px 5px"><div style="height:5px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden"><div style="height:100%;width:75%;background:linear-gradient(90deg,#7C6FFF,#3ED598)"></div></div></div>
-            <div class="cs-chart"><div class="cs-b" style="height:65%;background:#7C6FFF;flex:1"></div><div class="cs-b" style="height:85%;background:#A594FF;flex:1"></div><div class="cs-b" style="height:50%;background:#3ED598;flex:1"></div><div class="cs-b" style="height:95%;background:#7C6FFF;flex:1"></div></div>
+            <div style="padding:3px 5px"><div style="height:5px;background:rgba(107,122,255,.15);border-radius:2px;overflow:hidden"><div style="height:100%;width:75%;background:linear-gradient(90deg,#6B7AFF,#3ED598)"></div></div></div>
+            <div class="cs-chart"><div class="cs-b" style="height:65%;background:#6B7AFF;flex:1"></div><div class="cs-b" style="height:85%;background:#8B97FF;flex:1"></div><div class="cs-b" style="height:50%;background:#3ED598;flex:1"></div><div class="cs-b" style="height:95%;background:#6B7AFF;flex:1"></div></div>
           </div>
         </div>
         <div class="card-body">
@@ -400,12 +628,15 @@ footer{background:var(--bg);border-top:1px solid var(--border);padding:3rem 5% 2
           </div>
           <div class="card-foot">
             <div class="price-row"><span class="price-old">890 ₽</span><span class="price-main">590 ₽</span></div>
-            <button class="btn-more" onclick="event.stopPropagation();openModal('590')">Подробнее →</button>
+            <div class="card-btns">
+              <button class="btn-buy-quick" onclick="event.stopPropagation();quickBuy('590')">Купить</button>
+              <button class="btn-more" onclick="event.stopPropagation();openModal('590')">Подробнее</button>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- 3 -->
+      <!-- 3 Финансовый трекер -->
       <div class="card fi d2" onclick="openModal('1490')">
         <div class="card-img">
           <div class="cs">
@@ -413,8 +644,8 @@ footer{background:var(--bg);border-top:1px solid var(--border);padding:3rem 5% 2
             <div class="cs-r"><span>🏠 Аренда</span><span class="p">35 000</span><span>35 000</span><span class="r">100%</span></div>
             <div class="cs-r"><span>🛒 Продукты</span><span class="p">25 000</span><span>18 500</span><span class="g">74%</span></div>
             <div class="cs-r"><span>☕ Кафе</span><span class="p">8 000</span><span class="r">9 300</span><span class="r">116%</span></div>
-            <div class="cs-r"><span>💰 Накопл.</span><span class="p">15 000</span><span class="g">15 000</span><span class="g">100%</span></div>
-            <div class="cs-chart"><div class="cs-b" style="height:90%;background:#FF5757;flex:1"></div><div class="cs-b" style="height:65%;background:#3ED598;flex:1"></div><div class="cs-b" style="height:100%;background:#FF5757;flex:1"></div><div class="cs-b" style="height:50%;background:#7C6FFF;flex:1"></div></div>
+            <div class="cs-r"><span>💰 Накопл.</span><span class="p">15 000</span><span class="g">15 000</span><span class="g">✅</span></div>
+            <div class="cs-chart"><div class="cs-b" style="height:90%;background:#FF5757;flex:1"></div><div class="cs-b" style="height:65%;background:#3ED598;flex:1"></div><div class="cs-b" style="height:100%;background:#FF5757;flex:1"></div><div class="cs-b" style="height:50%;background:#6B7AFF;flex:1"></div></div>
           </div>
         </div>
         <div class="card-body">
@@ -428,15 +659,18 @@ footer{background:var(--bg);border-top:1px solid var(--border);padding:3rem 5% 2
           </div>
           <div class="card-foot">
             <div class="price-row"><span class="price-old">1 990 ₽</span><span class="price-main">1 490 ₽</span></div>
-            <button class="btn-more" onclick="event.stopPropagation();openModal('1490')">Подробнее →</button>
+            <div class="card-btns">
+              <button class="btn-buy-quick" onclick="event.stopPropagation();quickBuy('1490')">Купить</button>
+              <button class="btn-more" onclick="event.stopPropagation();openModal('1490')">Подробнее</button>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- 4 combo start -->
+      <!-- 4 Комбо Старт -->
       <div class="card fi" onclick="openModal('990')">
         <div class="card-badge badge-new">Комбо</div>
-        <div class="card-img" style="background:linear-gradient(135deg,rgba(62,213,152,.05),rgba(124,111,255,.05))">
+        <div class="card-img" style="background:linear-gradient(135deg,rgba(62,213,152,.06),rgba(107,122,255,.06))">
           <div style="text-align:center;padding:1rem">
             <div style="font-size:2.4rem;margin-bottom:.5rem">🎯 + 📅</div>
             <div style="font-size:.7rem;color:var(--accent2);font-weight:600">Трекер привычек</div>
@@ -455,14 +689,17 @@ footer{background:var(--bg);border-top:1px solid var(--border);padding:3rem 5% 2
           </div>
           <div class="card-foot">
             <div class="price-row"><span class="price-old">1 280 ₽</span><span class="price-main">990 ₽</span></div>
-            <button class="btn-more" onclick="event.stopPropagation();openModal('990')">Подробнее →</button>
+            <div class="card-btns">
+              <button class="btn-buy-quick" onclick="event.stopPropagation();quickBuy('990')">Купить</button>
+              <button class="btn-more" onclick="event.stopPropagation();openModal('990')">Подробнее</button>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- 5 combo fin -->
+      <!-- 5 Комбо Фин -->
       <div class="card fi d1" onclick="openModal('1490b')">
-        <div class="card-img" style="background:linear-gradient(135deg,rgba(255,140,66,.05),rgba(124,111,255,.05))">
+        <div class="card-img" style="background:linear-gradient(135deg,rgba(255,140,66,.06),rgba(107,122,255,.06))">
           <div style="text-align:center;padding:1rem">
             <div style="font-size:2.4rem;margin-bottom:.5rem">💰 + 📅</div>
             <div style="font-size:.7rem;color:var(--orange);font-weight:600">Финансовый трекер</div>
@@ -474,19 +711,22 @@ footer{background:var(--bg);border-top:1px solid var(--border);padding:3rem 5% 2
         <div class="card-body">
           <div class="card-lbl">Комбо набор</div>
           <div class="card-name">Комбо «Фин. контроль»</div>
-          <div class="card-desc">Деньги под управлением + задачи в порядке. Ясность в финансах и планировании.</div>
+          <div class="card-desc">Деньги под управлением + задачи в порядке.</div>
           <div class="card-inc">
             <div class="ci">Финансы + Недельный планер</div>
             <div class="ci">Автоматическая финансовая аналитика</div>
           </div>
           <div class="card-foot">
             <div class="price-row"><span class="price-old">2 080 ₽</span><span class="price-main">1 490 ₽</span></div>
-            <button class="btn-more" onclick="event.stopPropagation();openModal('1490b')">Подробнее →</button>
+            <div class="card-btns">
+              <button class="btn-buy-quick" onclick="event.stopPropagation();quickBuy('1490b')">Купить</button>
+              <button class="btn-more" onclick="event.stopPropagation();openModal('1490b')">Подробнее</button>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- 6 BUNDLE -->
+      <!-- 6 Bundle -->
       <div class="bundle fi d2">
         <div>
           <div class="tag" style="background:rgba(62,213,152,.08);border-color:rgba(62,213,152,.2);color:var(--green)">Лучшее предложение</div>
@@ -499,8 +739,11 @@ footer{background:var(--bg);border-top:1px solid var(--border);padding:3rem 5% 2
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:1.5rem;flex-shrink:0">
-          <div><div class="bundle-price-old">2 770 ₽</div><div class="bundle-price">1 990 ₽</div></div>
-          <button class="btn-primary" onclick="openModal('1990')" style="white-space:nowrap">Купить набор →</button>
+          <div><div class="bundle-price-old">2 770 ₽</div><div class="bundle-price">1 990 ₽</div><div style="font-size:.68rem;color:var(--muted2);margin-top:.2rem">или 4 × 498 ₽</div></div>
+          <div style="display:flex;flex-direction:column;gap:.5rem">
+            <button class="btn-primary" onclick="quickBuy('1990')" style="white-space:nowrap">Купить набор →</button>
+            <button class="btn-more" onclick="openModal('1990')" style="text-align:center">Подробнее</button>
+          </div>
         </div>
       </div>
 
@@ -509,11 +752,11 @@ footer{background:var(--bg);border-top:1px solid var(--border);padding:3rem 5% 2
 </section>
 
 <!-- RESULTS -->
-<div class="results-wrap">
-  <div style="max-width:1200px;margin:0 auto;text-align:center">
+<div class="section-wrap section-bg">
+  <div class="section-inner" style="text-align:center">
     <div class="tag" style="display:inline-flex">30 дней</div>
     <h2>Что произойдёт через <span class="grad">30 дней</span></h2>
-    <div class="results-grid">
+    <div class="results-grid" style="margin-top:2rem">
       <div class="res-card fi"><div class="res-icon">🔥</div><div class="res-title">Дисциплина без настроения</div><div class="res-desc">Система работает сама, без зависимости от мотивации</div></div>
       <div class="res-card fi d1"><div class="res-icon">💰</div><div class="res-title">Деньги под контролем</div><div class="res-desc">Вы будете чётко знать, куда уходят деньги</div></div>
       <div class="res-card fi d2"><div class="res-icon">✅</div><div class="res-title">Задачи выполняются</div><div class="res-desc">По 80%+ задач закрывается каждую неделю</div></div>
@@ -523,46 +766,126 @@ footer{background:var(--bg);border-top:1px solid var(--border);padding:3rem 5% 2
 </div>
 
 <!-- REVIEWS -->
-<div class="rev-wrap" id="reviews">
-  <div class="tag">Отзывы</div>
-  <h2>Говорят <span class="grad">пользователи</span></h2>
-  <div style="display:flex;align-items:center;gap:1.5rem;margin-top:1rem;flex-wrap:wrap">
-    <span style="font-family:'Unbounded',sans-serif;font-size:3rem;font-weight:700">4.9</span>
-    <div><div style="color:var(--gold);font-size:1rem">★★★★★</div><small style="font-size:.72rem;color:var(--muted)">578 оценок</small></div>
+<div class="section-wrap" id="reviews">
+  <div class="section-inner">
+    <div class="tag">Отзывы</div>
+    <h2>Говорят <span class="grad">пользователи</span></h2>
+    <div style="display:flex;align-items:center;gap:1.5rem;margin-top:1rem;flex-wrap:wrap">
+      <span style="font-family:'Unbounded',sans-serif;font-size:3rem;font-weight:700">4.9</span>
+      <div><div style="color:var(--gold);font-size:1rem">★★★★★</div><small style="font-size:.72rem;color:var(--muted)">578 оценок</small></div>
+    </div>
+    <div class="rev-grid">
+      <div class="rev-card fi"><div class="rev-stars">★★★★★</div><div class="rev-text">Пользуюсь финансовым трекером 4 месяца. Наконец поняла, куда уходит столько денег — кафе ело 15% бюджета. Теперь экономлю 8 000 ₽ в месяц просто потому что вижу цифры.</div><div class="rev-author"><div class="rev-av" style="background:linear-gradient(135deg,#6B7AFF,#8B97FF)">АС</div><div><div class="rev-name">Алина С.</div><div class="rev-sub">Москва · Финансовый трекер</div></div></div></div>
+      <div class="rev-card fi d1"><div class="rev-stars">★★★★★</div><div class="rev-text">Трекер привычек изменил подход к жизни. Раньше думала «я безвольная», а теперь вижу — просто не было системы. За 2 месяца закрепила 6 привычек. Вижу прогресс в цифрах!</div><div class="rev-author"><div class="rev-av" style="background:linear-gradient(135deg,#3ED598,#6B7AFF)">МК</div><div><div class="rev-name">Маша К.</div><div class="rev-sub">Питер · Трекер привычек</div></div></div></div>
+      <div class="rev-card fi d2"><div class="rev-stars">★★★★★</div><div class="rev-text">Взял полный набор — лучшая инвестиция за год. Недельный планер особенно крутой: вижу загрузку, не беру лишнего, успеваю всё. Продуктивность выросла вдвое.</div><div class="rev-author"><div class="rev-av" style="background:linear-gradient(135deg,#FF8C42,#FF5757)">ДМ</div><div><div class="rev-name">Дима М.</div><div class="rev-sub">Казань · Полная система</div></div></div></div>
+    </div>
   </div>
-  <div class="rev-grid">
-    <div class="rev-card fi"><div class="rev-stars">★★★★★</div><div class="rev-text">Пользуюсь финансовым трекером 4 месяца. Наконец поняла, куда уходит столько денег — кафе ело 15% бюджета. Теперь экономлю 8 000 ₽ в месяц просто потому что вижу цифры.</div><div class="rev-author"><div class="rev-av" style="background:linear-gradient(135deg,#7C6FFF,#A594FF)">АС</div><div><div class="rev-name">Алина С.</div><div class="rev-sub">Москва · Финансовый трекер</div></div></div></div>
-    <div class="rev-card fi d1"><div class="rev-stars">★★★★★</div><div class="rev-text">Трекер привычек изменил подход к жизни. Раньше думала «я безвольная», а теперь вижу — просто не было системы. За 2 месяца закрепила 6 привычек. Вижу прогресс в цифрах!</div><div class="rev-author"><div class="rev-av" style="background:linear-gradient(135deg,#3ED598,#7C6FFF)">МК</div><div><div class="rev-name">Маша К.</div><div class="rev-sub">Питер · Трекер привычек</div></div></div></div>
-    <div class="rev-card fi d2"><div class="rev-stars">★★★★★</div><div class="rev-text">Взял полный набор — лучшая инвестиция за год. Недельный планер особенно крутой: вижу загрузку, не беру лишнего, успеваю всё. Продуктивность выросла вдвое.</div><div class="rev-author"><div class="rev-av" style="background:linear-gradient(135deg,#FF8C42,#FF5757)">ДМ</div><div><div class="rev-name">Дима М.</div><div class="rev-sub">Казань · Полная система</div></div></div></div>
+</div>
+
+<!-- REFERRAL -->
+<div class="section-wrap section-bg">
+  <div class="section-inner">
+    <div class="ref-grid">
+      <div class="fi">
+        <div class="tag" style="background:rgba(62,213,152,.08);border-color:rgba(62,213,152,.2);color:var(--green)">Реферальная программа</div>
+        <h2 style="margin-top:.8rem">Приглашай друзей —<br>получай деньги</h2>
+        <p class="sub" style="margin-top:.8rem">Делитесь таблицами с друзьями и получайте <strong style="color:var(--text)">15% от каждой их покупки</strong>. Это win-win: друзья получают проверенные инструменты, а вы — бонус на счёт.</p>
+        <div class="ref-steps">
+          <div class="ref-step"><div class="ref-step-n">1</div><div><div class="ref-step-title">Авторизуйтесь</div><div class="ref-step-desc">Перейдите в Telegram-бота и получите персональную реферальную ссылку</div></div></div>
+          <div class="ref-step"><div class="ref-step-n">2</div><div><div class="ref-step-title">Поделитесь с друзьями</div><div class="ref-step-desc">Отправьте ссылку друзьям, которым будут полезны наши таблицы</div></div></div>
+          <div class="ref-step"><div class="ref-step-n">3</div><div><div class="ref-step-title">Получайте бонусы</div><div class="ref-step-desc">Получайте 15% от каждой покупки друга на ваш счёт</div></div></div>
+        </div>
+      </div>
+      <div class="ref-right fi d1">
+        <div class="ref-pct">15%</div>
+        <div style="font-size:.88rem;color:var(--muted);margin-bottom:1.5rem">от каждой покупки друга</div>
+        <div class="ref-box">
+          <div class="ref-box-title">Пригласить друга</div>
+          <div class="ref-box-desc">Авторизуйтесь через Telegram-бота, чтобы получить реферальную ссылку</div>
+          <a href="https://t.me/plango_sheets" target="_blank" class="btn-primary" style="display:inline-flex;align-items:center;justify-content:center;gap:.6rem;width:100%;text-align:center;margin-top:1rem;padding:.9rem;text-decoration:none;font-size:.9rem;border-radius:.8rem">✈️ Открыть Telegram-бота</a>
+        </div>
+        <div class="ref-example">
+          <div style="font-size:.78rem;color:var(--muted2);margin-bottom:.5rem">Пример выплаты:</div>
+          <div style="font-size:.9rem;color:var(--text)">Друг купил набор за <strong>1 990 ₽</strong></div>
+          <div style="font-size:.9rem;color:var(--green);margin-top:.2rem">Вы получаете <strong>298 ₽</strong> на счёт</div>
+          <div style="font-size:.7rem;color:var(--muted2);margin-top:.8rem">Вывод бонусов доступен при накоплении от 500 ₽</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TELEGRAM -->
+<div class="section-wrap" id="telegram">
+  <div class="section-inner">
+    <div class="tg-grid">
+      <div style="display:flex;justify-content:center" class="fi">
+        <div class="tg-card">
+          <div class="tg-ch-head">
+            <div class="tg-avatar">✈️</div>
+            <div><div class="tg-ch-name">PLAN•GO</div><div class="tg-ch-handle">@plango_sheets</div></div>
+          </div>
+          <div class="tg-post"><div class="tg-post-title">📊 Новая бесплатная таблица!</div><div class="tg-post-text">Трекер питьевого режима — скачивайте по ссылке 👇</div></div>
+          <div class="tg-post" style="margin-top:.5rem"><div class="tg-post-title">💡 Лайфхак недели</div><div class="tg-post-text">Как не забросить привычки через 2 недели...</div></div>
+          <div class="tg-stats">
+            <div><span class="tg-stat-n">3 400+</span><span class="tg-stat-l">подписчиков</span></div>
+            <div><span class="tg-stat-n">Обновления</span><span class="tg-stat-l">каждую неделю</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="fi d1">
+        <div class="tag" style="background:rgba(0,136,204,.1);border-color:rgba(0,136,204,.25);color:#5BA4CF">✈️ Telegram-канал</div>
+        <h2 style="margin-top:.8rem">Бесплатные таблицы<br>каждую неделю</h2>
+        <p class="sub" style="margin-top:.8rem">Подписывайтесь и получайте <strong>бесплатные таблицы</strong>, лайфхаки по продуктивности и анонсы новых продуктов первыми.</p>
+        <div style="margin-top:1.2rem;font-size:.82rem;font-weight:600;color:var(--text);margin-bottom:.7rem">Уже доступны бесплатно:</div>
+        <div class="tg-free-grid">
+          <div class="tg-free-item">🗒️ Список дел на неделю</div>
+          <div class="tg-free-item">💧 Трекер воды</div>
+          <div class="tg-free-item">📖 Читательский дневник</div>
+          <div class="tg-free-item">🎯 Трекер целей на месяц</div>
+        </div>
+        <div class="tg-nums">
+          <div><span class="tg-num">3 400+</span><span class="tg-num-l">подписчиков</span></div>
+          <div class="tg-num-sep"></div>
+          <div><span class="tg-num">12+</span><span class="tg-num-l">бесплатных таблиц</span></div>
+          <div class="tg-num-sep"></div>
+          <div><span class="tg-num">2×</span><span class="tg-num-l">в неделю посты</span></div>
+        </div>
+        <a href="https://t.me/plango_sheets" target="_blank" class="btn-primary" style="display:inline-flex;align-items:center;gap:.6rem;margin-top:1.8rem;text-decoration:none;padding:.9rem 2rem;font-size:.95rem">✈️ Подписаться на канал</a>
+      </div>
+    </div>
   </div>
 </div>
 
 <!-- FAQ -->
-<div class="faq-wrap" id="faq">
-  <div style="max-width:1200px;margin:0 auto;text-align:center"><div class="tag" style="display:inline-flex">FAQ</div><h2>Частые <span class="grad">вопросы</span></h2></div>
+<div class="section-wrap section-bg" id="faq">
+  <div class="section-inner" style="text-align:center">
+    <div class="tag" style="display:inline-flex">FAQ</div>
+    <h2>Частые <span class="grad">вопросы</span></h2>
+  </div>
   <div class="faq-inner">
     <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">Как я получу таблицу после оплаты?<div class="faq-arr">+</div></button><div class="faq-a"><div class="faq-a-in">Сразу после оплаты на вашу почту придёт письмо со ссылкой. Откройте её, нажмите <strong>«Создать копию»</strong> — и можете приступать. Занимает 5–10 минут.</div></div></div>
     <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">Нужно ли что-то устанавливать?<div class="faq-arr">+</div></button><div class="faq-a"><div class="faq-a-in">Нет. Таблицы работают прямо в браузере. Нужен только <strong>Google-аккаунт</strong> — он есть у каждого, кто пользуется Gmail или YouTube.</div></div></div>
     <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">Работает ли на телефоне?<div class="faq-arr">+</div></button><div class="faq-a"><div class="faq-a-in">Да, все таблицы совместимы с мобильным приложением <strong>Google Таблиц</strong>. Для первого запуска удобнее ноутбук.</div></div></div>
     <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">Можно ли оплатить частями?<div class="faq-arr">+</div></button><div class="faq-a"><div class="faq-a-in">Да. Через <strong>Яндекс Сплит</strong> можно оплатить в 4, 6 или 8 платежей. Доступ вы получаете сразу после первого платежа.</div></div></div>
     <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">Смогу ли я разобраться без опыта?<div class="faq-arr">+</div></button><div class="faq-a"><div class="faq-a-in">Да. Вы только <strong>вносите данные</strong>, всё остальное считается автоматически. К каждой таблице — пошаговая инструкция и пример заполнения. Первый запуск — 5–10 минут.</div></div></div>
-    <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">Что делать, если письмо не пришло?<div class="faq-arr">+</div></button><div class="faq-a"><div class="faq-a-in">Проверьте папки <strong>«Спам»</strong> и <strong>«Рассылки»</strong>. Если нет — напишите нам на почту, указав email при оплате. Отвечаем оперативно.</div></div></div>
+    <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">Что делать, если письмо не пришло?<div class="faq-arr">+</div></button><div class="faq-a"><div class="faq-a-in">Проверьте папки <strong>«Спам»</strong> и <strong>«Рассылки»</strong>. Если нет — напишите на <a href="mailto:support@plango.ru" style="color:var(--accent2)">support@plango.ru</a>, указав email при оплате. Отвечаем оперативно.</div></div></div>
   </div>
 </div>
 
 <!-- ORDER -->
-<div class="order-wrap" id="order">
+<div class="section-wrap" id="order" style="text-align:center">
   <div class="tag" style="display:inline-flex">Оформить заказ</div>
   <h2>Готовы <span class="grad">начать?</span></h2>
   <p style="color:var(--muted);font-size:.93rem;margin-top:.5rem">Выберите таблицу и укажите email — ссылка придёт мгновенно</p>
   <div class="order-box">
     <select id="order-sel" onchange="calcTotal()">
-      <option value="490">🎯 Трекер привычек — 490 ₽</option>
-      <option value="590">📅 Недельный планер — 590 ₽</option>
-      <option value="1490">💰 Финансовый трекер — 1 490 ₽</option>
-      <option value="990">🚀 Комбо «Старт» — 990 ₽</option>
-      <option value="1490">💼 Комбо «Фин. контроль» — 1 490 ₽</option>
-      <option value="1990">⭐ Полная система — 1 990 ₽</option>
+      <option value="490" data-url="https://your-payment-link.ru/490">🎯 Трекер привычек — 490 ₽</option>
+      <option value="590" data-url="https://your-payment-link.ru/590">📅 Недельный планер — 590 ₽</option>
+      <option value="1490" data-url="https://your-payment-link.ru/1490">💰 Финансовый трекер — 1 490 ₽</option>
+      <option value="990" data-url="https://your-payment-link.ru/990">🚀 Комбо «Старт» — 990 ₽</option>
+      <option value="1490" data-url="https://your-payment-link.ru/1490b">💼 Комбо «Фин. контроль» — 1 490 ₽</option>
+      <option value="1990" data-url="https://your-payment-link.ru/1990">⭐ Полная система — 1 990 ₽</option>
     </select>
     <input type="text" id="inp-name" placeholder="Ваше имя">
     <input type="email" id="inp-email" placeholder="Ваш Email">
@@ -582,42 +905,48 @@ footer{background:var(--bg);border-top:1px solid var(--border);padding:3rem 5% 2
 <!-- FOOTER -->
 <footer>
   <div class="foot-inner">
-    <a class="nav-logo" href="#">ПЛАН•GO</a>
+    <a class="nav-logo" href="#">
+      <svg width="112" height="30" viewBox="0 0 112 30" xmlns="http://www.w3.org/2000/svg">
+        <text x="0" y="22" font-family="Unbounded,sans-serif" font-size="17" font-weight="700" letter-spacing="-0.5" class="logo-plan-text footer-logo-text" fill="white">PLAN</text>
+        <line x1="56" y1="8"  x2="68" y2="8"  stroke="#6B7AFF" stroke-width="3.4" stroke-linecap="round"/>
+        <line x1="68" y1="8"  x2="56" y2="24" stroke="#6B7AFF" stroke-width="3.4" stroke-linecap="round"/>
+        <text x="72" y="22" font-family="Unbounded,sans-serif" font-size="17" font-weight="700" letter-spacing="-0.5" fill="#6B7AFF">p</text>
+      </svg>
+    </a>
     <div class="foot-links">
-      <a href="#products">Таблицы</a><a href="#reviews">Отзывы</a>
-      <a href="#faq">FAQ</a><a href="#">Политика конфиденциальности</a><a href="#">Публичная оферта</a>
+      <a href="#products">Таблицы</a>
+      <a href="#reviews">Отзывы</a>
+      <a href="#faq">FAQ</a>
+      <a href="mailto:support@plango.ru">Поддержка</a>
+      <a href="#">Публичная оферта</a>
+      <a href="https://t.me/plango_sheets" target="_blank">Telegram</a>
     </div>
   </div>
   <div class="foot-bottom">
-    <span>© 2026 ПЛАН•GO. Все права защищены.</span>
+    <span>© 2026 PLAN•GO. Все права защищены.</span>
     <span>Обмен и возврат цифрового товара не производится согласно п. 14 ПП РФ №55</span>
   </div>
 </footer>
 
-<!-- ══════════════ MODAL ══════════════ -->
+<!-- MODAL -->
 <div class="overlay" id="overlay" onclick="if(event.target===this)closeModal()">
   <div class="modal-rich">
-
     <div class="ml" id="ml">
       <button class="modal-close" onclick="closeModal()">✕</button>
       <div class="ml-tag" id="ml-tag"></div>
       <div class="ml-name" id="ml-name"></div>
       <div class="ml-desc" id="ml-desc"></div>
-      <div class="ml-price-row">
-        <span class="ml-price" id="ml-price"></span>
-        <span class="ml-old" id="ml-old"></span>
-      </div>
+      <div class="ml-price-row"><span class="ml-price" id="ml-price"></span><span class="ml-old" id="ml-old"></span></div>
       <div class="ml-split" id="ml-split"></div>
       <div class="ml-inc-title">Что входит</div>
       <div class="ml-inc" id="ml-inc"></div>
       <button class="btn-primary" onclick="buyFromModal()" style="width:100%;text-align:center;padding:.9rem;border-radius:.8rem;font-size:.9rem">Купить сейчас →</button>
       <p class="ml-note">Ссылка придёт на email сразу после оплаты</p>
     </div>
-
     <div class="mr">
       <div class="sh-toolbar">
         <div class="sh-logo">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="#34A853"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 8h10M7 12h10M7 16h6" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="#34A853"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 8h10M7 12h10M7 16h6" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>
           <span id="sh-title" style="font-size:.7rem;color:var(--muted)">Google Таблицы</span>
         </div>
         <div id="sh-tabs-top" style="display:flex;gap:.25rem;flex-wrap:wrap"></div>
@@ -626,21 +955,58 @@ footer{background:var(--bg);border-top:1px solid var(--border);padding:3rem 5% 2
       <div class="sh-body" id="sh-body"></div>
       <div class="sh-botbar" id="sh-botbar"></div>
     </div>
-
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script>
-// ═══════════════════════════════════════════
-// DATA
-// ═══════════════════════════════════════════
+// ══════ THEME ══════
+function toggleTheme(){
+  var h=document.documentElement;
+  var isDark=h.getAttribute('data-theme')==='dark';
+  var newTheme=isDark?'light':'dark';
+  h.setAttribute('data-theme',newTheme);
+  // 🌙 = dark mode active, ☀️ = light mode active
+  document.getElementById('theme-btn').textContent=newTheme==='dark'?'🌙':'☀️';
+  try{ localStorage.setItem('theme',newTheme); }catch(e){}
+}
+// Load saved theme on page load
+(function(){
+  var saved='dark';
+  try{ saved=localStorage.getItem('theme')||'dark'; }catch(e){}
+  document.documentElement.setAttribute('data-theme',saved);
+  document.getElementById('theme-btn').textContent=saved==='dark'?'🌙':'☀️';
+})();
+
+// ══════ ANIMATED COUNTERS ══════
+function animateCount(el){
+  var target=parseInt(el.dataset.count)||0;
+  var suffix=el.dataset.suffix||''
+  var start=0,dur=1500,step=dur/60;
+  var timer=setInterval(function(){
+    start+=target/60;
+    if(start>=target){start=target;clearInterval(timer);}
+    el.textContent=Math.floor(start).toLocaleString('ru')+suffix;
+  },step);
+}
+var countObs=new IntersectionObserver(function(entries){
+  entries.forEach(function(e){
+    if(e.isIntersecting&&e.target.dataset.count){
+      animateCount(e.target);
+      countObs.unobserve(e.target);
+    }
+  });
+},{threshold:.5});
+document.querySelectorAll('[data-count]').forEach(function(el){countObs.observe(el);});
+
+// ══════ DB & RENDER ENGINE ══════
 var DB = {
   '490': {
     name:'Трекер привычек',
     desc:'Двухлетняя система формирования привычек с автоматическими диаграммами прогресса.',
     price:'490', old:'990',
+    payUrl:'https://your-payment-link.ru/490',
     split:'или 4 платежа от <span>138 ₽</span> через Яндекс Сплит',
     inc:['Дашборд — статистика за год','Трекер 20 привычек (2 года)','Пуль дня: сон, энергия, настроение','Диаграммы и аналитика','Цели с чек-боксами','Дневник заметок','Инструкция + пример'],
     tabs:['📊 Дашборд','✅ Привычки','🌙 Пуль дня','📝 Дневник'],
@@ -652,13 +1018,13 @@ var DB = {
           {t:'h',c:['ДАШБОРД — АПРЕЛЬ 2026','','','']},
           {t:'s',c:['ОБЩАЯ СТАТИСТИКА','','','']},
           {c:['Дней отслежено','26 из 30','',''],cl:['bold','g','','']},
-          {c:['Среднее выполнение','82%','↑ +5%',{bar:82,col:'#A594FF'}],cl:['bold','p','g','']},
+          {c:['Среднее выполнение','82%','↑ +5%',{bar:82,col:'#8B97FF'}],cl:['bold','p','g','']},
           {c:['Лучшая серия','14 дней 🔥','',''],cl:['bold','p','','']},
           {c:['Выполнено чек-боксов','427 из 520','',''],cl:['bold','g','','']},
           {t:'s',c:['ТОП ПРИВЫЧКИ ЗА МЕСЯЦ','','','']},
           {c:['💧 Вода 2л','93%','↑',{bar:93,col:'#3ED598'}],cl:['bold','g','g','']},
-          {c:['🏃 Зарядка','87%','↑',{bar:87,col:'#7C6FFF'}],cl:['bold','g','g','']},
-          {c:['📚 Чтение','73%','→',{bar:73,col:'#A594FF'}],cl:['bold','p','m','']},
+          {c:['🏃 Зарядка','87%','↑',{bar:87,col:'#6B7AFF'}],cl:['bold','g','g','']},
+          {c:['📚 Чтение','73%','→',{bar:73,col:'#8B97FF'}],cl:['bold','p','m','']},
           {c:['🧘 Медитация','60%','↓',{bar:60,col:'#FFB800'}],cl:['bold','o','r','']},
           {c:['🚭 Без сахара','47%','↓',{bar:47,col:'#FF5757'}],cl:['bold','r','r','']},
           {t:'s',c:['ДИНАМИКА ПО НЕДЕЛЯМ','','','']},
@@ -723,6 +1089,7 @@ var DB = {
     name:'Недельный планер',
     desc:'Центр управления твоей неделей. Задачи по дням, прогресс-бары, привычки и рефлексия — всё в одном.',
     price:'590', old:'890',
+    payUrl:'https://your-payment-link.ru/590',
     split:'или 4 платежа от <span>148 ₽</span> через Яндекс Сплит',
     inc:['Цели недели с чек-боксами','Задачи по каждому дню','Прогресс дня и недели (диаграммы)','Трекер привычек','Аналитика: выполнено/невыполнено','Дневник: сон, энергия, благодарность','Автоматический расчёт процентов'],
     tabs:['🗓️ Неделя','📋 Задачи','📊 Аналитика','✅ Привычки'],
@@ -744,7 +1111,7 @@ var DB = {
           {c:['📋 14:00','Задачи','Звонки','Задачи','Курс','Итог недели','Уборка','Семья'],cl:['bold','','','','o','','','g']},
           {c:['🌙 Вечер','Чтение','Медит.','Чтение','Медит.','Кино','Прогулка','Подготовка'],cl:['bold','p','p','p','p','','g','']},
           {t:'s',c:['ПРОГРЕСС ДНЯ','','','','','','','']},
-          {c:['Выполнено',{bar:80,col:'#3ED598'},{bar:65,col:'#A594FF'},{bar:90,col:'#3ED598'},{bar:75,col:'#7C6FFF'},{bar:85,col:'#3ED598'},'—','—'],cl:['bold','','','','','','','']},
+          {c:['Выполнено',{bar:80,col:'#3ED598'},{bar:65,col:'#8B97FF'},{bar:90,col:'#3ED598'},{bar:75,col:'#6B7AFF'},{bar:85,col:'#3ED598'},'—','—'],cl:['bold','','','','','','','']},
         ]
       },
       '📋 Задачи':{
@@ -775,14 +1142,14 @@ var DB = {
           {t:'s',c:['ЗАДАЧИ','','','','','','','']},
           {c:['Запланировано','8','6','9','7','8','38','7.6'],cl:['bold','','','','','','p','m']},
           {c:['Выполнено','7','4','9','6','7','33','6.6'],cl:['bold','','','','','','g','m']},
-          {c:['% выполнения',{bar:88,col:'#3ED598'},{bar:67,col:'#FFB800'},{bar:100,col:'#3ED598'},{bar:86,col:'#7C6FFF'},{bar:88,col:'#3ED598'},'','87%'],cl:['bold','','','','','','','g']},
+          {c:['% выполнения',{bar:88,col:'#3ED598'},{bar:67,col:'#FFB800'},{bar:100,col:'#3ED598'},{bar:86,col:'#6B7AFF'},{bar:88,col:'#3ED598'},'','87%'],cl:['bold','','','','','','','g']},
           {t:'s',c:['ВРЕМЯ','','','','','','','']},
           {c:['Рабочих часов','8.5','7','9','8.5','7.5','40.5','8.1'],cl:['bold','','','','','','p','m']},
           {c:['Deep work (ч)','4','2.5','5','3.5','4','19','3.8'],cl:['bold','','','g','','','g','m']},
           {t:'s',c:['САМОЧУВСТВИЕ','','','','','','','']},
           {c:['Энергия (1-5)','4','3','5','4','4','—','4.0'],cl:['bold','g','o','g','g','g','','g']},
           {c:['Настроение (1-5)','5','3','5','4','4','—','4.2'],cl:['bold','g','o','g','g','g','','g']},
-          {c:['Привычки %',{bar:75,col:'#A594FF'},{bar:58,col:'#FF8C42'},{bar:92,col:'#3ED598'},{bar:75,col:'#A594FF'},{bar:83,col:'#3ED598'},'','77%'],cl:['bold','','','','','','','p']},
+          {c:['Привычки %',{bar:75,col:'#8B97FF'},{bar:58,col:'#FF8C42'},{bar:92,col:'#3ED598'},{bar:75,col:'#8B97FF'},{bar:83,col:'#3ED598'},'','77%'],cl:['bold','','','','','','','p']},
         ]
       },
       '✅ Привычки':{
@@ -797,7 +1164,7 @@ var DB = {
           {c:['😴 Сон до 23:00',{ck:'done'},{ck:'skip'},{ck:'done'},{ck:'done'},{ck:'skip'},{ck:'todo'},{ck:'todo'},'43%'],cl:['bold','ctr','ctr','ctr','ctr','ctr','ctr','ctr','r']},
           {c:['📵 Без соцсетей',{ck:'skip'},{ck:'done'},{ck:'done'},{ck:'skip'},{ck:'done'},{ck:'todo'},{ck:'todo'},'43%'],cl:['bold','ctr','ctr','ctr','ctr','ctr','ctr','ctr','r']},
           {t:'s',c:['ИТОГО','','','','','','','','']},
-          {c:['% выполн.',{bar:83,col:'#3ED598'},{bar:67,col:'#FF8C42'},{bar:100,col:'#3ED598'},{bar:83,col:'#7C6FFF'},{bar:67,col:'#FF8C42'},'—','—','62%'],cl:['bold','','','','','','','','o']},
+          {c:['% выполн.',{bar:83,col:'#3ED598'},{bar:67,col:'#FF8C42'},{bar:100,col:'#3ED598'},{bar:83,col:'#6B7AFF'},{bar:67,col:'#FF8C42'},'—','—','62%'],cl:['bold','','','','','','','','o']},
         ]
       }
     }
@@ -807,6 +1174,7 @@ var DB = {
     name:'Финансовый трекер',
     desc:'Таблица превращает финансы из хаоса в понятную систему. Вносишь операции — всё остальное считается само.',
     price:'1 490', old:'1 990',
+    payUrl:'https://your-payment-link.ru/1490',
     split:'или 4 платежа от <span>373 ₽</span> через Яндекс Сплит',
     inc:['Дашборд — статистика за год','Учёт доходов, расходов и накоплений','Расходы по категориям','Аналитика: план vs факт','Диаграммы за месяц и год','Долги и накопления','Автоматические графики'],
     tabs:['📊 Дашборд','💳 Операции','📂 Категории','🏦 Накопления'],
@@ -826,7 +1194,7 @@ var DB = {
           {c:['🏠 Аренда',{bar:100,col:'#FF5757',lbl:'35 000/35 000'},'','Исполнен','Обязательный'],cl:['bold','','','m','m']},
           {c:['☕ Кафе',{bar:116,col:'#FF5757',lbl:'9 300/8 000'},'','⚠️ Перебор!','↑ 1 300 ₽ сверх'],cl:['bold','','','r','r']},
           {c:['🚗 Транспорт',{bar:88,col:'#FFB800',lbl:'4 400/5 000'},'','Почти в норме',''],cl:['bold','','','o','']},
-          {c:['🎭 Развлечения',{bar:80,col:'#A594FF',lbl:'4 000/5 000'},'','В норме',''],cl:['bold','','','p','']},
+          {c:['🎭 Развлечения',{bar:80,col:'#8B97FF',lbl:'4 000/5 000'},'','В норме',''],cl:['bold','','','p','']},
         ]
       },
       '💳 Операции':{
@@ -854,13 +1222,13 @@ var DB = {
           {t:'h',c:['РАСХОДЫ ПО КАТЕГОРИЯМ — АПРЕЛЬ','','','','','']},
           {t:'s',c:['ОБЯЗАТЕЛЬНЫЕ','','','','','']},
           {c:['🏠 Аренда','35 000 ₽','35 000 ₽','0 ₽',{bar:100,col:'#FF5757'},'Обязательный платёж'],cl:['bold','','r','r','','m']},
-          {c:['💊 Здоровье','5 000 ₽','3 000 ₽','2 000 ₽',{bar:60,col:'#7C6FFF'},'Хороший остаток'],cl:['bold','','','g','','m']},
+          {c:['💊 Здоровье','5 000 ₽','3 000 ₽','2 000 ₽',{bar:60,col:'#6B7AFF'},'Хороший остаток'],cl:['bold','','','g','','m']},
           {c:['📱 Связь','2 000 ₽','1 890 ₽','110 ₽',{bar:95,col:'#FF8C42'},'Почти использован'],cl:['bold','','','m','','m']},
           {t:'s',c:['ПЕРЕМЕННЫЕ','','','','','']},
           {c:['🛒 Продукты','25 000 ₽','18 500 ₽','6 500 ₽',{bar:74,col:'#3ED598'},'✅ Молодец!'],cl:['bold','','','g','','g']},
           {c:['☕ Кафе','8 000 ₽','9 300 ₽','−1 300 ₽',{bar:116,col:'#FF5757'},'⚠️ Перерасход!'],cl:['bold','','r','r','','r']},
           {c:['🚗 Транспорт','5 000 ₽','4 400 ₽','600 ₽',{bar:88,col:'#FFB800'},'Почти в норме'],cl:['bold','','','m','','m']},
-          {c:['🎭 Развлечения','5 000 ₽','4 000 ₽','1 000 ₽',{bar:80,col:'#A594FF'},'В норме'],cl:['bold','','','m','','m']},
+          {c:['🎭 Развлечения','5 000 ₽','4 000 ₽','1 000 ₽',{bar:80,col:'#8B97FF'},'В норме'],cl:['bold','','','m','','m']},
           {c:['👗 Покупки','5 000 ₽','3 400 ₽','1 600 ₽',{bar:68,col:'#3ED598'},'✅ Хорошо'],cl:['bold','','','g','','g']},
           {t:'s',c:['НАКОПЛЕНИЯ','','','','','']},
           {c:['💰 Накопления','15 000 ₽','15 000 ₽','0 ₽',{bar:100,col:'#3ED598'},'✅ Цель достигнута!'],cl:['bold','','g','m','','g']},
@@ -873,12 +1241,12 @@ var DB = {
         rows:[
           {t:'h',c:['ЦЕЛИ И НАКОПЛЕНИЯ','','','','','']},
           {t:'s',c:['АКТИВНЫЕ ЦЕЛИ','','','','','']},
-          {c:['✈️ Отпуск (Турция)','120 000 ₽','67 500 ₽','52 500 ₽',{bar:56,col:'#7C6FFF'},'Авг 2026'],cl:['bold','','g','o','','m']},
+          {c:['✈️ Отпуск (Турция)','120 000 ₽','67 500 ₽','52 500 ₽',{bar:56,col:'#6B7AFF'},'Авг 2026'],cl:['bold','','g','o','','m']},
           {c:['💻 Новый MacBook','180 000 ₽','45 000 ₽','135 000 ₽',{bar:25,col:'#FF8C42'},'Дек 2026'],cl:['bold','','g','r','','m']},
           {c:['🚗 Ремонт авто','50 000 ₽','38 000 ₽','12 000 ₽',{bar:76,col:'#3ED598'},'Май 2026'],cl:['bold','','g','o','','m']},
           {c:['🏠 Первый взнос','1 000 000 ₽','120 000 ₽','880 000 ₽',{bar:12,col:'#FF5757'},'2028'],cl:['bold','','g','r','','m']},
           {t:'s',c:['ПОДУШКА БЕЗОПАСНОСТИ','','','','','']},
-          {c:['🛡️ Резервный фонд','300 000 ₽','185 000 ₽','115 000 ₽',{bar:62,col:'#A594FF'},'Дек 2026'],cl:['bold','','g','o','','m']},
+          {c:['🛡️ Резервный фонд','300 000 ₽','185 000 ₽','115 000 ₽',{bar:62,col:'#8B97FF'},'Дек 2026'],cl:['bold','','g','o','','m']},
           {t:'s',c:['ИСТОРИЯ ПОПОЛНЕНИЙ','','','','','']},
           {c:['Апрель 2026','+ 15 000 ₽','','','','Регулярно'],cl:['m','g','','','','m']},
           {c:['Март 2026','+ 10 000 ₽','','','','Регулярно'],cl:['m','g','','','','m']},
@@ -893,6 +1261,20 @@ var DB = {
 // Alias combos
 DB['990']  = Object.assign({}, DB['490'], {
   name:'Комбо «Старт»', price:'990', old:'1 280',
+  payUrl:'https://your-payment-link.ru/990',
+  split:'или 4 платежа от <span>248 ₽</span> через Яндекс Сплит',
+  inc:['Трекер привычек (2 года)','Недельный планер','Аналитика прогресса и загрузки','Пуль дня: сон, энергия, настроение','Цели с чек-боксами','Дневник рефлексии','Инструкции и примеры'],
+  tabs:['✅ Привычки','🗓️ Неделя','📊 Аналитика'],
+  sheets:{
+    '✅ Привычки': DB['490'].sheets['✅ Привычки'],
+    '🗓️ Неделя':  DB['590'].sheets['🗓️ Неделя'],
+    '📊 Аналитика': DB['590'].sheets['📊 Аналитика']
+  }
+});
+// Alias combos
+DB['990']  = Object.assign({}, DB['490'], {
+  name:'Комбо «Старт»', price:'990', old:'1 280',
+  payUrl:'https://your-payment-link.ru/990',
   split:'или 4 платежа от <span>248 ₽</span> через Яндекс Сплит',
   inc:['Трекер привычек (2 года)','Недельный планер','Аналитика прогресса и загрузки','Пуль дня: сон, энергия, настроение','Цели с чек-боксами','Дневник рефлексии','Инструкции и примеры'],
   tabs:['✅ Привычки','🗓️ Неделя','📊 Аналитика'],
@@ -904,6 +1286,7 @@ DB['990']  = Object.assign({}, DB['490'], {
 });
 DB['1490b'] = Object.assign({}, DB['1490'], {
   name:'Комбо «Фин. контроль»', price:'1 490', old:'2 080',
+  payUrl:'https://your-payment-link.ru/1490b',
   split:'или 4 платежа от <span>373 ₽</span> через Яндекс Сплит',
   inc:['Финансовый трекер (год)','Недельный планер','Учёт доходов и расходов','Аналитика план/факт','Задачи по дням недели','Диаграммы и графики','Инструкции'],
   tabs:['💳 Операции','📂 Категории','🗓️ Неделя'],
@@ -915,6 +1298,7 @@ DB['1490b'] = Object.assign({}, DB['1490'], {
 });
 DB['1990'] = Object.assign({}, DB['1490'], {
   name:'Полная система управления собой', price:'1 990', old:'2 770',
+  payUrl:'https://your-payment-link.ru/1990',
   split:'или 4 платежа от <span>498 ₽</span> через Яндекс Сплит',
   inc:['Трекер привычек (2 года)','Недельный планер','Финансовый трекер','Дашборды с аналитикой по всем таблицам','Автоматические диаграммы и графики','Пуль дня + дневник рефлексии','Инструкции + примеры заполнения'],
   tabs:['📊 Дашборд','✅ Привычки','💳 Операции','🗓️ Неделя','🏦 Накопления'],
@@ -927,195 +1311,228 @@ DB['1990'] = Object.assign({}, DB['1490'], {
   }
 });
 
-// ═══════════════════════════════════════════
-// RENDER ENGINE
-// ═══════════════════════════════════════════
-var CUR_KEY = '490';
 
-function cellHTML(val, cls) {
-  var c = cls || '';
-  if (val === null || val === undefined || val === '') return '<div class="sh-c '+c+'"></div>';
-  if (typeof val === 'object') {
-    if (val.bar !== undefined) {
-      var pct = Math.min(val.bar, 100);
-      var lbl = val.lbl || (val.bar + '%');
-      return '<div class="sh-c '+c+'"><div class="bar-w"><div class="bar-t"><div class="bar-f" style="width:'+pct+'%;background:'+val.col+'"></div></div><span class="bar-pct">'+lbl+'</span></div></div>';
-    }
-    if (val.chip !== undefined) {
-      return '<div class="sh-c '+c+' ctr"><span class="chip '+( val.ct||'cgr')+'">'+val.chip+'</span></div>';
-    }
-    if (val.ck !== undefined) {
-      var icon = val.ck==='done'?'✓': val.ck==='skip'?'✗':'';
-      return '<div class="sh-c '+c+' ctr"><span class="ck '+val.ck+'">'+icon+'</span></div>';
-    }
+
+function cellHTML(val,cls){
+  var c=cls||'';
+  if(val===null||val===undefined||val==='') return '<div class="sh-c '+c+'"></div>';
+  if(typeof val==='object'){
+    if(val.bar!==undefined){var pct=Math.min(val.bar,100);var lbl=val.lbl||(val.bar+'%');return '<div class="sh-c '+c+'"><div class="bar-w"><div class="bar-t"><div class="bar-f" style="width:'+pct+'%;background:'+val.col+'"></div></div><span class="bar-pct">'+lbl+'</span></div></div>';}
+    if(val.chip!==undefined){return '<div class="sh-c '+c+' ctr"><span class="chip '+(val.ct||'cgr')+'">'+val.chip+'</span></div>';}
+    if(val.ck!==undefined){var icon=val.ck==='done'?'✓':val.ck==='skip'?'✗':'';return '<div class="sh-c '+c+' ctr"><span class="ck '+val.ck+'">'+icon+'</span></div>';}
   }
   return '<div class="sh-c '+c+'">'+val+'</div>';
 }
-
-function renderSheet(key, shName) {
-  var data = DB[key];
-  if (!data) return;
-  var sh = data.sheets[shName];
-  if (!sh) return;
-  var cw = sh.cw || sh.cols.map(function(){return '1'});
-
-  // col bar
-  var cb = document.getElementById('sh-col-bar');
-  var ch = '<div class="sh-col-num">#</div>';
-  sh.cols.forEach(function(col, i) {
-    ch += '<div class="sh-col-h" style="flex:'+cw[i]+'">'+col+'</div>';
-  });
-  cb.innerHTML = ch;
-
-  // rows
-  var body = document.getElementById('sh-body');
-  var html = '';
-  sh.rows.forEach(function(row, ri) {
-    var isH = row.t === 'h', isS = row.t === 's';
-    html += '<div class="sh-row'+(isH?' r-head':isS?' r-sec':'')+'"><div class="sh-rn">'+(ri+1)+'</div>';
-    row.c.forEach(function(cell, ci) {
-      var clsArr = row.cl || [];
-      var cellCls = clsArr[ci] || '';
-      if (isH) cellCls += ' bold p';
-      if (isS) cellCls += ' bold m';
-      html += '<div style="flex:'+cw[ci]+';min-width:0">'+cellHTML(cell, cellCls)+'</div>';
+function renderSheet(key,shName){
+  var data=DB[key];if(!data)return;
+  var sh=data.sheets[shName];if(!sh)return;
+  var cw=sh.cw||sh.cols.map(function(){return '1'});
+  var cb=document.getElementById('sh-col-bar');
+  var ch='<div class="sh-col-num">#</div>';
+  sh.cols.forEach(function(col,i){ch+='<div class="sh-col-h" style="flex:'+cw[i]+'">'+col+'</div>';});
+  cb.innerHTML=ch;
+  var body=document.getElementById('sh-body');
+  var html='';
+  sh.rows.forEach(function(row,ri){
+    var isH=row.t==='h',isS=row.t==='s';
+    html+='<div class="sh-row'+(isH?' r-head':isS?' r-sec':'')+'"><div class="sh-rn">'+(ri+1)+'</div>';
+    row.c.forEach(function(cell,ci){
+      var w=(cw[ci]||'1');
+      var clsArr=row.cl||[];var cellCls=clsArr[ci]||'';
+      if(isH)cellCls+=' bold p';if(isS)cellCls+=' bold m';
+      html+='<div style="flex:'+w+';min-width:0">'+cellHTML(cell,cellCls)+'</div>';
     });
-    html += '</div>';
+    html+='</div>';
   });
-  body.innerHTML = html;
-
-  // highlight active tabs
-  document.querySelectorAll('.stab, .sbot').forEach(function(t) {
-    t.classList.toggle('active', t.dataset.sh === shName);
-  });
+  body.innerHTML=html;
+  document.querySelectorAll('.stab,.sbot').forEach(function(t){t.classList.toggle('active',t.dataset.sh===shName);});
+}
+function buildTabs(key){
+  var data=DB[key];if(!data)return;
+  var top=document.getElementById('sh-tabs-top');
+  var bot=document.getElementById('sh-botbar');
+  top.innerHTML=data.tabs.map(function(t){return '<div class="stab" data-sh="'+t+'" onclick="renderSheet(\''+key+'\',\''+t+'\')">' +t+'</div>';}).join('');
+  bot.innerHTML=data.tabs.map(function(t){return '<div class="sbot" data-sh="'+t+'" onclick="renderSheet(\''+key+'\',\''+t+'\')">' +t+'</div>';}).join('');
+  renderSheet(key,data.tabs[0]);
 }
 
-function buildTabs(key) {
-  var data = DB[key];
-  if (!data) return;
-  var topEl = document.getElementById('sh-tabs-top');
-  var botEl = document.getElementById('sh-botbar');
-  topEl.innerHTML = data.tabs.map(function(t) {
-    return '<div class="stab" data-sh="'+t+'" onclick="renderSheet(\''+key+'\',\''+t+'\')">'+t+'</div>';
-  }).join('');
-  botEl.innerHTML = data.tabs.map(function(t) {
-    return '<div class="sbot" data-sh="'+t+'" onclick="renderSheet(\''+key+'\',\''+t+'\')">'+t+'</div>';
-  }).join('');
-  renderSheet(key, data.tabs[0]);
-}
-
-// ═══════════════════════════════════════════
-// MODAL
-// ═══════════════════════════════════════════
-function openModal(key) {
-  CUR_KEY = key;
-  var d = DB[key];
-  if (!d) return;
-  document.getElementById('ml-tag').textContent   = d.name;
-  document.getElementById('ml-name').textContent  = d.name;
-  document.getElementById('ml-desc').textContent  = d.desc;
-  document.getElementById('ml-price').textContent = d.price + ' ₽';
-  document.getElementById('ml-old').textContent   = d.old + ' ₽';
-  document.getElementById('ml-split').innerHTML   = d.split || '';
-  document.getElementById('sh-title').textContent = d.name;
-  document.getElementById('ml-inc').innerHTML = d.inc.map(function(i){
-    return '<div class="mi">'+i+'</div>';
-  }).join('');
+// ══════ MODAL ══════
+var CUR_KEY='490';
+function openModal(key){
+  CUR_KEY=key;
+  var d=DB[key];if(!d)return;
+  document.getElementById('ml-tag').textContent=d.name;
+  document.getElementById('ml-name').textContent=d.name;
+  document.getElementById('ml-desc').textContent=d.desc;
+  document.getElementById('ml-price').textContent=d.price+' ₽';
+  document.getElementById('ml-old').textContent=d.old+' ₽';
+  document.getElementById('ml-split').innerHTML=d.split||'';
+  document.getElementById('sh-title').textContent=d.name;
+  document.getElementById('ml-inc').innerHTML=d.inc.map(function(i){return '<div class="mi">'+i+'</div>';}).join('');
   buildTabs(key);
   document.getElementById('overlay').classList.add('open');
-  document.body.style.overflow = 'hidden';
+  document.body.style.overflow='hidden';
 }
-
-function closeModal() {
+function closeModal(){
   document.getElementById('overlay').classList.remove('open');
-  document.body.style.overflow = '';
+  document.body.style.overflow='';
+}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal();});
+
+function buyFromModal(){
+  var d=DB[CUR_KEY];if(!d)return;
+  closeModal();
+  window.open(d.payUrl||'#','_blank');
+}
+function quickBuy(key){
+  var d=DB[key];if(!d)return;
+  window.open(d.payUrl||'#','_blank');
 }
 
-document.addEventListener('keydown', function(e) {
-  if (e.key === 'Escape') closeModal();
+// ══════ ORDER FORM ══════
+var disc=0;
+function calcTotal(){
+  var base=parseInt(document.getElementById('order-sel').value);
+  document.getElementById('order-val').textContent=Math.round(base*(1-disc)).toLocaleString('ru')+' ₽';
+}
+function applyPromo(){
+  var code=document.getElementById('inp-promo').value.trim().toUpperCase();
+  if(code==='PLAN10'){disc=.1;toast('Промокод применён — скидка 10% 🎉');calcTotal();}
+  else if(code==='PLAN20'){disc=.2;toast('Промокод применён — скидка 20% 🎉');calcTotal();}
+  else if(!code){toast('Введите промокод ✏️');}
+  else{toast('Промокод не найден ❌');}
+}
+function submitOrder(){
+  var name=document.getElementById('inp-name').value.trim();
+  var email=document.getElementById('inp-email').value.trim();
+  var sel=document.getElementById('order-sel');
+  if(!name){toast('Введите имя ✏️');document.getElementById('inp-name').focus();return;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast('Введите корректный email 📧');document.getElementById('inp-email').focus();return;}
+  var url=sel.options[sel.selectedIndex].dataset.url||'#';
+  window.open(url,'_blank');
+}
+document.getElementById('inp-promo').addEventListener('keydown',function(e){if(e.key==='Enter')applyPromo();});
+
+// ══════ UTILS ══════
+function toast(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show');},3500);
+}
+function toggleFaq(btn){
+  var item=btn.parentElement;
+  var was=item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(function(i){i.classList.remove('open');});
+  if(!was)item.classList.add('open');
+}
+
+
+
+// ══════ MOBILE NAV ══════
+function openMobileNav(){
+  document.getElementById('nav-mobile').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeMobileNav(){
+  document.getElementById('nav-mobile').classList.remove('open');
+  document.body.style.overflow='';
+}
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape') closeMobileNav();
 });
 
-function buyFromModal() {
-  closeModal();
-  // set select
-  var sel = document.getElementById('order-sel');
-  var priceNum = parseInt(DB[CUR_KEY].price.replace(/\s/g,''));
-  for (var i=0; i<sel.options.length; i++) {
-    if (parseInt(sel.options[i].value) === priceNum) {
-      sel.selectedIndex = i; break;
-    }
+// ══════ THEME TOGGLE ══════
+function updateLogoColor(){
+  var isDark = document.documentElement.getAttribute('data-theme')==='dark';
+  document.querySelectorAll('.logo-plan-text').forEach(function(el){
+    el.setAttribute('fill', isDark ? 'white' : '#0F1117');
+  });
+  document.querySelectorAll('.footer-logo-text').forEach(function(el){
+    el.setAttribute('fill', isDark ? 'rgba(255,255,255,0.85)' : '#0F1117');
+  });
+}
+
+function toggleTheme(){
+  var h = document.documentElement;
+  var isDark = h.getAttribute('data-theme') === 'dark';
+  var next = isDark ? 'light' : 'dark';
+  h.setAttribute('data-theme', next);
+  var btn = document.getElementById('theme-btn');
+  if(btn) btn.textContent = next === 'dark' ? '🌙' : '☀️';
+  updateLogoColor();
+  try { localStorage.setItem('plangoTheme', next); } catch(e){}
+}
+
+// Load saved theme on page load
+(function(){
+  var saved;
+  try { saved = localStorage.getItem('plangoTheme'); } catch(e){}
+  if(saved && saved !== 'dark'){
+    document.documentElement.setAttribute('data-theme', saved);
+    var btn = document.getElementById('theme-btn');
+    if(btn) btn.textContent = '☀️';
   }
-  calcTotal();
-  setTimeout(function() {
-    document.getElementById('order').scrollIntoView({behavior:'smooth'});
-    document.getElementById('inp-name').focus();
-  }, 120);
-}
+  updateLogoColor();
+})();
 
-// ═══════════════════════════════════════════
-// ORDER FORM
-// ═══════════════════════════════════════════
-var disc = 0;
-function calcTotal() {
-  var base = parseInt(document.getElementById('order-sel').value);
-  var final = Math.round(base * (1 - disc));
-  document.getElementById('order-val').textContent = final.toLocaleString('ru') + ' ₽';
+// ══════ ANIMATED COUNTERS ══════
+function animateCounter(el){
+  var target = parseInt(el.dataset.count) || 0;
+  var suffix = el.dataset.suffix || '';
+  var duration = 1400;
+  var steps = 60;
+  var current = 0;
+  var increment = target / steps;
+  var timer = setInterval(function(){
+    current += increment;
+    if(current >= target){ current = target; clearInterval(timer); }
+    el.textContent = Math.floor(current).toLocaleString('ru') + suffix;
+  }, duration / steps);
 }
-function applyPromo() {
-  var code = document.getElementById('inp-promo').value.trim().toUpperCase();
-  if (code === 'PLAN10') { disc=0.1; toast('Промокод применён — скидка 10% 🎉'); calcTotal(); }
-  else if (code === 'PLAN20') { disc=0.2; toast('Промокод применён — скидка 20% 🎉'); calcTotal(); }
-  else if (!code) { toast('Введите промокод ✏️'); }
-  else { toast('Промокод не найден ❌'); }
-}
-function submitOrder() {
-  var name  = document.getElementById('inp-name').value.trim();
-  var email = document.getElementById('inp-email').value.trim();
-  if (!name)  { toast('Введите имя ✏️'); document.getElementById('inp-name').focus(); return; }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast('Введите корректный email 📧'); document.getElementById('inp-email').focus(); return; }
-  toast('✅ Заказ принят! Письмо придёт на ' + email);
-  setTimeout(function(){
-    document.getElementById('inp-name').value='';
-    document.getElementById('inp-email').value='';
-    document.getElementById('inp-promo').value='';
-    disc=0; calcTotal();
-  }, 1500);
-}
-
-// ═══════════════════════════════════════════
-// UTILS
-// ═══════════════════════════════════════════
-function toast(msg) {
-  var t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  clearTimeout(t._t);
-  t._t = setTimeout(function(){ t.classList.remove('show'); }, 3500);
-}
-function toggleFaq(btn) {
-  var item = btn.parentElement;
-  var was = item.classList.contains('open');
-  document.querySelectorAll('.faq-item').forEach(function(i){ i.classList.remove('open'); });
-  if (!was) item.classList.add('open');
-}
+var counterObs = new IntersectionObserver(function(entries){
+  entries.forEach(function(e){
+    if(e.isIntersecting && e.target.dataset.count !== undefined){
+      animateCounter(e.target);
+      counterObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.5 });
+document.querySelectorAll('[data-count]').forEach(function(el){
+  counterObs.observe(el);
+});
 
 // Scroll animations
-var obs = new IntersectionObserver(function(entries){
-  entries.forEach(function(e){ if(e.isIntersecting) e.target.classList.add('vis'); });
-}, {threshold:0.08});
-document.querySelectorAll('.fi').forEach(function(el){ obs.observe(el); });
+var obs=new IntersectionObserver(function(entries){
+  entries.forEach(function(e){if(e.isIntersecting)e.target.classList.add('vis');});
+},{threshold:.08});
+document.querySelectorAll('.fi').forEach(function(el){obs.observe(el);});
 
-// Nav scroll
+// Nav smooth scroll
 document.querySelectorAll('a[href^="#"]').forEach(function(a){
-  a.addEventListener('click', function(e){
-    var t = document.querySelector(a.getAttribute('href'));
-    if (t) { e.preventDefault(); t.scrollIntoView({behavior:'smooth'}); }
+  a.addEventListener('click',function(e){
+    var t=document.querySelector(a.getAttribute('href'));
+    if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth'});}
   });
 });
 
-// Promo enter
-document.getElementById('inp-promo').addEventListener('keydown', function(e){
-  if (e.key==='Enter') applyPromo();
+// Pre-select product in order form from quickBuy (optional UX)
+function selectInOrder(key){
+  var d=DB[key];if(!d)return;
+  var price=parseInt(d.price.replace(/\s/g,''));
+  var sel=document.getElementById('order-sel');
+  for(var i=0;i<sel.options.length;i++){
+    if(parseInt(sel.options[i].value)===price){sel.selectedIndex=i;break;}
+  }
+  calcTotal();
+}
+</script>
+
+<!-- SCROLL TO TOP -->
+<button id="scroll-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" style="position:fixed;bottom:2rem;right:2rem;z-index:90;width:44px;height:44px;border-radius:50%;background:var(--accent);border:none;cursor:pointer;color:white;font-size:1.1rem;display:none;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(107,122,255,.4);transition:all .2s">↑</button>
+<script>
+window.addEventListener('scroll',function(){
+  var btn=document.getElementById('scroll-top');
+  btn.style.display=window.scrollY>400?'flex':'none';
 });
 </script>
 </body>
